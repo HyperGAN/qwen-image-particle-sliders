@@ -29,7 +29,7 @@ qwen-image-native-strict = "qwen_image_strict.lifecycle:BACKEND"
 qwen-image-native-strict = "qwen_image_strict.inference:BACKEND"
 
 [project.entry-points."particle_sliders.merge_backends"]
-qwen-image-native-strict = "qwen_image_strict.merge:merge"
+qwen-image-native-strict = "qwen_image_strict_merging:merge"
 
 [tool.setuptools.packages.find]
 where = ["src"]
