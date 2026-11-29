@@ -159,6 +159,12 @@ reader; use their original checkout.
 Installed API source hashes and the actual recipe are recorded; an objective/source
 change requires a new cohort.
 
+Mark a no-edit control with identical neutral and positive prompts. Training checks
+that its captured target velocity matches the neutral velocity. FULL checkpoints
+and adapter exports bind the training source hashes. For runs made before these
+checks, use the [previous source revision](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/2c84f23f0acf5a00f48dbfb85fbec06412c72995)
+or the specific checkout recorded for your run.
+
 Keep `--steps` fixed across resume because it defines the PG recipe schedule.
 Use `--stop-after` for a planned interruption, then resume with the same options:
 

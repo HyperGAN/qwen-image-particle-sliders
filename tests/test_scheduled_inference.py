@@ -1,4 +1,5 @@
 import os
+from copy import deepcopy
 from types import SimpleNamespace
 from zipfile import ZipFile
 
@@ -66,6 +67,42 @@ def test_native_sampler_preserves_constant_render_and_applies_gains_in_order(nat
     assert runtime.pipe.scheduler is original_scheduler
     assert bank.strength == 0 and bank._particles is None
     assert not runtime.model._forward_hooks and not runtime.model._forward_pre_hooks
+
+
+@pytest.mark.parametrize("position", [1, 3])
+def test_grid_mutation_cannot_produce_a_replay_receipt(native, position):
+    owner, bank, _, original_scheduler = native
+
+    def change_interval(_model, _args, _output):
+        scheduler = owner.runtime.pipe.scheduler
+        if scheduler.step_index == position:
+            scheduler.sigmas[position + 1] = scheduler.sigmas[position]
+
+    handle = owner.runtime.model.register_forward_hook(change_interval)
+    try:
+        with pytest.raises(RuntimeError, match="sigma grid changed"):
+            render(owner, **REQUEST, step_gains=[1.0] * 4)
+    finally:
+        handle.remove()
+    assert owner.runtime.pipe.scheduler is original_scheduler
+    assert bank.strength == 0 and bank._particles is None
+
+
+def test_replacing_solver_on_final_forward_cannot_publish_a_receipt(native):
+    owner, _, _, original_scheduler = native
+    pipe = owner.runtime.pipe
+
+    def replace_scheduler(_model, _args, _output):
+        if pipe.scheduler.step_index == REQUEST["steps"] - 1:
+            pipe.scheduler = deepcopy(pipe.scheduler)
+
+    handle = owner.runtime.model.register_forward_hook(replace_scheduler)
+    try:
+        with pytest.raises(RuntimeError, match="scheduler changed"):
+            render(owner, **REQUEST, step_gains=[1.0] * 4)
+    finally:
+        handle.remove()
+    assert pipe.scheduler is original_scheduler
 
 
 def test_effective_strength_out_of_range_refuses_before_opening_native_sampler():

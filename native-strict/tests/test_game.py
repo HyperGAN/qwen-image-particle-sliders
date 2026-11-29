@@ -34,6 +34,15 @@ def factory(monkeypatch):
         return runtime,build_game(runtime,records,stamp,declared,7,steps=2,lr=.001,**rates)
     yield make,records
 
+def test_changed_control_field_is_rejected_before_model_allocation(monkeypatch):
+    from qwen_image_strict import native
+    from qwen_image_strict.game import build_game
+    monkeypatch.setattr(native, 'require_live', lambda _: None)
+    record = dict(control=True, neutral=torch.zeros(1), target=torch.ones(1))
+    with pytest.raises(ValueError, match='control teacher velocity'):
+        build_game(None, [record], None, None, 7, steps=1)
+
+
 def test_real_game_exact_replay_and_optimizer_rates(factory,monkeypatch):
     from particle_sliders.lifecycle import advance
     make,records=factory

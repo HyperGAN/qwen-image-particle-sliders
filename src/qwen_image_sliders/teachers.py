@@ -12,17 +12,38 @@ from .contracts import validate_shape
 from .projection import predict
 
 
+def validate_pairs(rows):
+    for row in rows:
+        if not isinstance(row, dict) or not all(
+            isinstance(row.get(key), str) and row[key].strip() for key in ("neutral", "positive")
+        ):
+            raise ValueError("every Qwen pair requires nonempty neutral and positive text")
+        if type(row.get("control", False)) is not bool:
+            raise ValueError("Qwen control flags must be boolean")
+        if row.get("control") and row["neutral"] != row["positive"]:
+            raise ValueError("Qwen control rows require identical neutral and positive prompts")
+
+
+def checked_edit_rms(target, neutral, control):
+    if type(control) is not bool:
+        raise ValueError("Qwen control flags must be boolean")
+    delta = target - neutral
+    if not torch.isfinite(delta).all():
+        raise ValueError("non-finite paired teacher velocity")
+    if control and not torch.equal(target, neutral):
+        raise ValueError("Qwen control teacher velocity differs from its neutral")
+    return float(delta.double().square().mean().sqrt())
+
+
 def load_prompts(path=None):
     source = Path(path).read_text() if path else files(__package__).joinpath("prompts.json").read_text()
     data = json.loads(source)
     rows = data.get("rows", [])
     if len(rows) < 2:
         raise ValueError("at least two paired prompt rows are required")
-    for row in rows:
-        if not all(isinstance(row.get(k), str) and row[k].strip() for k in ("neutral", "positive")):
-            raise ValueError("every row needs nonempty neutral and positive text")
+    validate_pairs(rows)
     controls = data.get("controls", [])
-    if not all(isinstance(p, str) and p.strip() for p in controls):
+    if not isinstance(controls, list) or not all(isinstance(p, str) and p.strip() for p in controls):
         raise ValueError("controls must be nonempty prompt strings")
     return rows + [{"neutral": p, "positive": p, "control": True} for p in controls]
 
@@ -37,6 +58,7 @@ def cpu_kwargs(kwargs):
 
 @torch.no_grad()
 def paired_records(runtime, rows, *, seed, height, width, trajectory_steps=40, records_per_pair=2):
+    validate_pairs(rows)
     validate_shape(height, width)
     if not 1 <= records_per_pair <= trajectory_steps:
         raise ValueError("records-per-pair must be between one and trajectory-steps")
@@ -81,7 +103,7 @@ def paired_records(runtime, rows, *, seed, height, width, trajectory_steps=40, r
                     "kwargs": kwargs_cpu,
                     "neutral": v_neutral,
                     "target": v_positive.cpu(),
-                    "control": bool(row.get("control", False)),
+                    "control": row.get("control", False),
                     "raw_timestep": raw_timestep,
                     "neutral_condition": cpu_kwargs(neutral),
                     "positive_condition": cpu_kwargs(positive),

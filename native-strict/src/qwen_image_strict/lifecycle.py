@@ -27,6 +27,8 @@ def validate(options):
     local={key:value for key,value in options.items() if key not in {
         'declared_prompts','conditioning_precision','expected_gpu_uuid','cache_file'}}
     base_validate(local)
+    if any(row.get('control') and row['neutral'] != row['positive'] for row in options['rows']):
+        raise ValueError('Qwen control rows require identical neutral and positive prompts')
     pixels(options.get('height',512));pixels(options.get('width',512))
     if not 1<=options.get('trajectory_steps',8)<=40:raise ValueError('native trajectory budget through40 only')
     texts=prompts(options.get('declared_prompts'))

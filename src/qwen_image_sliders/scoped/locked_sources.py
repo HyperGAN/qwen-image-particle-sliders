@@ -39,8 +39,8 @@ ORIGINAL = {
         "sha256": "7c922fe741cdf151577b21cc62cef729a72551bef0cdf637f8c79c06cbcbd195",
     },
     "lifecycle.py": {
-        "bytes": 13644,
-        "sha256": "0cfa0bda91b8d643fa0a29617bff563f9c4c5cfbd335710b2d8580533e99c6c4",
+        "bytes": 13293,
+        "sha256": "d0d6d98ef908b10710e04225a630851baffd99f268c1c3e013224e8f64b28c23",
     },
     "projection.py": {
         "bytes": 156,
@@ -59,12 +59,12 @@ ORIGINAL = {
         "sha256": "408409b3c1d7510874d4e4b029bf35ab1dd0cf7bfb42f6dc0019ea9953ba3373",
     },
     "teachers.py": {
-        "bytes": 4452,
-        "sha256": "5c2be423f260f9bf20d723244263dbb8ba05f73027789fc8a181bff35f639ef6",
+        "bytes": 5384,
+        "sha256": "effb4fc9183553ad3b9eb99a41aed5b135fb2386f43c47dec4e1672dcac6d64a",
     },
     "tiny.py": {"bytes": 2940, "sha256": "bf7e432da104a7b40b050a8017ec09a85f315ae3db427cd263c925d932222031"},
     "train.py": {
-        "bytes": 13907,
-        "sha256": "18adb6acd417270b1e0d219a1b478cd1d670f6d8e4f3dc6187aae10b6725ece4",
+        "bytes": 16765,
+        "sha256": "28f160918395a94c97903b0b1d6f79efcb61950d03e86b0c37cfef7071bf624b",
     },
 }

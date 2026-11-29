@@ -281,6 +281,9 @@ def test_controls_do_not_dilute_calibration_and_degenerate_edits_fail():
     stamp, declared = formulation(batch=2)
     game = build_game(runtime, captured, stamp, declared, 7)
     controls = [row for row in captured if row["control"]]
+    false_control = dict(controls[0], target=controls[0]["neutral"] + 1)
+    with pytest.raises(ValueError, match="control teacher velocity"):
+        build_game(runtime, captured + [false_control], stamp, declared, 7)
     try:
         game.backend.adapter.close()
         more_controls = build_game(runtime, captured + controls * 20, stamp, declared, 7)

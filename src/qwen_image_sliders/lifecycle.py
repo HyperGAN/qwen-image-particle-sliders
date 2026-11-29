@@ -186,17 +186,12 @@ def validate(options):
         raise ValueError("unknown Qwen session option")
     if not isinstance(options.get("rows"), list) or len(options["rows"]) < 2:
         raise ValueError("Qwen requires at least two paired prompt rows")
-    if any(
-        not isinstance(row, dict)
-        or not all(isinstance(row.get(key), str) and row[key].strip() for key in ("neutral", "positive"))
-        for row in options["rows"]
-    ):
-        raise ValueError("every Qwen pair requires nonempty neutral and positive text")
+    from .teachers import validate_pairs
+
+    validate_pairs(options["rows"])
     for key in ("dummy", "gradient_checkpointing"):
         if type(options.get(key, False)) is not bool:
             raise ValueError(key + " must be a boolean")
-    if any(type(row.get("control", False)) is not bool for row in options["rows"]):
-        raise ValueError("Qwen control flags must be boolean")
     device = options.get("device", "cpu")
     if not isinstance(device, str) or re.fullmatch(r"cpu|cuda(?::[0-9]+)?", device) is None:
         raise ValueError("Qwen supports cpu or an explicitly selected cuda device")

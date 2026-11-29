@@ -7,15 +7,15 @@ from pathlib import Path
 import torch
 from particle_sliders.backends import ResponseRow
 from particle_sliders.engine import ConditionalParticleGAN
-from particle_sliders.lifecycle import advance, atomic_save
+from particle_sliders.lifecycle import advance, atomic_json, atomic_save
 from particle_sliders.readout_critic import ConditionalReadoutCritic
 
 from qwen_image_sliders.image_bindings import QwenImage21ResponseAdapter, image_condition_features
 
 from .adapters import AdapterBank
 from .checkpoint import metadata, save_adapter
-from .contracts import canonical, formulation, validate_shape
-from .teachers import load_prompts, paired_records
+from .contracts import canonical, file_digest, formulation, validate_shape
+from .teachers import checked_edit_rms, load_prompts, paired_records
 
 
 def _condition(encoding):
@@ -73,10 +73,7 @@ def build_game(
     torch.manual_seed(seed)
     edits = []
     for record in records:
-        delta = record["target"] - record["neutral"]
-        if not torch.isfinite(delta).all():
-            raise ValueError("non-finite paired teacher velocity")
-        rms = float(delta.double().square().mean().sqrt())
+        rms = checked_edit_rms(record["target"], record["neutral"], record["control"])
         if not record["control"] and rms > 1e-8:
             edits.append(rms)
     if len(edits) < 2:
@@ -167,6 +164,8 @@ def train(
     from .learning_rates import resolve_alias
 
     rates = resolve_alias(lr=lr, g_lr=g_lr, d_lr_mult=d_lr_mult, prior_lr_mult=prior_lr_mult)
+    outdir = Path(outdir)
+    _existing_output(outdir, resume)
     stamp, declared = formulation(batch=batch, lr=rates.get("lr"))
     records = paired_records(
         runtime,
@@ -219,6 +218,68 @@ def train(
                 }
             )
         )
+        return _write_training(game, meta, run_config, outdir, resume, stop_after)
+    finally:
+        if game is not None:
+            game.backend.adapter.close()
+        for module, previous in checkpoint_state:
+            for key in checkpoint_attributes:
+                if key in previous:
+                    setattr(module, key, previous[key])
+                elif hasattr(module, key):
+                    delattr(module, key)
+
+
+def _existing_output(outdir, resume):
+    artifacts = ("training.pt", "train.jsonl", "adapter.safetensors", "adapter.json", "run.json")
+    if any((outdir / name).is_symlink() for name in artifacts):
+        raise ValueError("Training artifacts in the output directory cannot be symbolic links.")
+    if not any((outdir / name).exists() for name in artifacts):
+        return False
+    if resume is None:
+        raise FileExistsError("Training output already exists. Resume its checkpoint or use a new directory.")
+    if not all((outdir / name).is_file() for name in artifacts):
+        raise ValueError("Incomplete training output. Resume the checkpoint into a new output directory.")
+    current = outdir / "training.pt"
+    if not current.samefile(resume) and file_digest(current) != file_digest(resume):
+        raise ValueError("The output directory contains a different checkpoint. Resume into a new directory.")
+    return True
+
+
+def _check_history(outdir, state):
+    receipt = json.loads((outdir / "run.json").read_text())
+    expected = state["game"]["completed_steps"]
+    first = previous = last = None
+    with (outdir / "train.jsonl").open() as stream:
+        for line in stream:
+            last = json.loads(line)
+            step = last.get("step") if isinstance(last, dict) else None
+            if type(step) is not int or step < 1 or (previous is not None and step != previous + 1):
+                raise ValueError(
+                    "Training log contains a gap or duplicate step. Resume into a new directory."
+                )
+            if first is None:
+                first = step
+            previous = step
+    if (
+        previous != expected
+        or first != receipt.get("first_logged_step", first)
+        or last != receipt.get("last")
+        or receipt["metadata"]["training"]["completed_steps"] != expected
+    ):
+        raise ValueError(
+            "Training log or receipt differs from the resume checkpoint. Resume into a new directory."
+        )
+    return first
+
+
+def _write_training(game, meta, run_config, outdir, resume, stop_after):
+    from huggingface_hub.utils import WeakFileLock
+
+    outdir.mkdir(parents=True, exist_ok=True)
+    with WeakFileLock(outdir / ".qwen-training.lock", timeout=1):
+        existing = _existing_output(outdir, resume)
+        first_logged_step = 1
         if resume:
             state = torch.load(resume, map_location=game.device, weights_only=True)
             if (
@@ -230,17 +291,21 @@ def train(
                     "resume base, objective, source, prompts or fixed training budget differs; "
                     "historical EMA/v2 checkpoints require their original checkout"
                 )
-            if state["game"]["completed_steps"] >= stop_after:
+            completed = state["game"]["completed_steps"]
+            final_export = not existing and completed == stop_after == run_config["steps"]
+            if completed >= stop_after and not final_export:
                 raise ValueError("resume stop-after must exceed the completed checkpoint step")
+            if existing:
+                first_logged_step = _check_history(outdir, state)
+            else:
+                first_logged_step = None if final_export else completed + 1
             game.load_state_dict(state["game"])
-        outdir = Path(outdir)
-        outdir.mkdir(parents=True, exist_ok=True)
         stats = None
-        while game.completed_steps < stop_after:
-            stats = step_context(game)
-            with (outdir / "train.jsonl").open("a") as stream:
+        with (outdir / "train.jsonl").open("a", buffering=1) as stream:
+            while game.completed_steps < stop_after:
+                stats = step_context(game)
                 stream.write(json.dumps(stats) + "\n")
-            print(json.dumps(stats), flush=True)
+                print(json.dumps(stats), flush=True)
         atomic_save(
             outdir / "training.pt",
             {
@@ -263,18 +328,17 @@ def train(
                 "recipe": game.state_dict()["config"]["recipe"],
             },
         }
+        bank = game.backend.adapter
         save_adapter(outdir / "adapter.safetensors", bank.state_dict(), game.backend.particles, exported)
-        (outdir / "run.json").write_text(json.dumps({"metadata": exported, "last": stats}, indent=2) + "\n")
+        atomic_json(
+            outdir / "run.json",
+            {
+                "metadata": exported,
+                "last": stats,
+                "first_logged_step": first_logged_step,
+            },
+        )
         return exported
-    finally:
-        if game is not None:
-            game.backend.adapter.close()
-        for module, previous in checkpoint_state:
-            for key in checkpoint_attributes:
-                if key in previous:
-                    setattr(module, key, previous[key])
-                elif hasattr(module, key):
-                    delattr(module, key)
 
 
 def main(argv=None):
@@ -323,6 +387,7 @@ def main(argv=None):
     trajectory_steps = 4 if args.dummy else args.trajectory_steps
     if not 1 <= args.records_per_pair <= trajectory_steps or len(rows) * args.records_per_pair > 128:
         parser.error("invalid teacher record budget")
+    _existing_output(args.outdir, args.resume)
     if args.dummy:
         if args.model_dir or args.allow_hub or args.device != "cpu":
             parser.error("--dummy uses only CPU and accepts no model download options")

@@ -9,6 +9,7 @@ import torch
 from particle_sliders.backends import PreparedResponse, ResponseRow
 
 from qwen_image_sliders.image_bindings import image_condition_features
+from qwen_image_sliders.teachers import checked_edit_rms
 
 from . import ownership
 from .util import Checkpoint, canonical, equal, read_packet, save_packet, tree
@@ -222,7 +223,7 @@ def _origin_check(origins, prepared, runtime, config, sources):
 def calibration(prepared, origins):
     edits = []
     for item, origin in zip(prepared, origins):
-        rms = float((item.target - item.neutral).double().square().mean().sqrt())
+        rms = checked_edit_rms(item.target, item.neutral, origin["control"])
         if not origin["control"] and rms > 1e-8:
             edits.append(rms)
     if len(edits) < 2:
