@@ -214,3 +214,14 @@ software checks passed with one tiny update; native cache availability,
 pretrained/CUDA/full-image execution and public packaging remain unqualified.
 Existing entrypoints, saved recommendations, rate defaults and cohorts keep
 their original behavior.
+
+## Merge sliders
+
+Install `.[merge]` in this product’s native environment. Create a signed union of
+compatible exports against the same frozen model and target configuration.
+
+```sh
+particle-slider-merge --model qwen-image --slider first.pt 0.8 --slider second.pt -0.3 --out combined.safetensors
+```
+
+The command also accepts stable native `.safetensors` pairs. Use `qwen-slider-infer --adapter combined.safetensors` with the usual prompt, model and output settings. The output stores each constituent once and preserves its own projection. Its size follows the total unique input weights.

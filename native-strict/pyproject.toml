@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 test = ["pytest>=8,<10", "build>=1"]
 
 [project.entry-points."particle_sliders.image_backends"]
@@ -26,6 +27,9 @@ qwen-image-native-strict = "qwen_image_strict.lifecycle:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 qwen-image-native-strict = "qwen_image_strict.inference:BACKEND"
+
+[project.entry-points."particle_sliders.merge_backends"]
+qwen-image-native-strict = "qwen_image_strict_merging:merge"
 
 [tool.setuptools.packages.find]
 where = ["src"]

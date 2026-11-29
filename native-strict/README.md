@@ -119,3 +119,5 @@ retained. Full pretrained/GPU public inference remains unqualified.
 
 See the [original strict response qualification](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/7ea24d2072324bb707e0f7ceb6e5f30d048dff19/native-strict/docs/cpu-readiness-v7-response.json)
 for the captured source and test receipt.
+
+Install `.[merge]` to use `particle-slider-merge --model qwen-image-native-strict` with two or more native strict RAW exports. The GPU identity, declared prompts and staged asset checks apply when the merged adapter is opened.
