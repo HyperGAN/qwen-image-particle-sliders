@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qwen-image-pg095-merge-provider"
+version = "0.1.0"
+description = "Signed merging for the archived Qwen Image 2.1 PG 0.9.5 strict runtime"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "qwen-image-strict-native-candidate @ git+https://github.com/HyperGAN/qwen-image-particle-sliders.git@c7ba2be26edd66e5e87fd76797c69435b54a9c65#subdirectory=native-strict",
+  "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging",
+]
+
+[project.entry-points."particle_sliders.merge_backends"]
+qwen-image-pg095 = "qwen_image_pg095_merge:merge"
+
+[tool.setuptools.packages.find]
+where = ["src"]
