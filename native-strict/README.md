@@ -121,3 +121,13 @@ See the [original strict response qualification](https://github.com/HyperGAN/qwe
 for the captured source and test receipt.
 
 Install `.[merge]` to use `particle-slider-merge --model qwen-image-native-strict` with two or more native strict RAW exports. The GPU identity, declared prompts and staged asset checks apply when the merged adapter is opened.
+
+### Archived PG 0.9.5 native exports
+
+Install `./native-strict/merge-pg095` into the original strict PG 0.9.5 environment to access the `qwen-image-pg095` merge task. It verifies the `c7ba2be` strict factory, `a0090e5` base product, `3dd672a` core, and complete saved inference specification.
+
+```sh
+particle-slider-merge --model qwen-image-pg095 --slider cell3-raw32.pt 0.7 --slider cell1-raw32.pt -0.25 --out signed.safetensors
+```
+
+Open the result with `qwen_image_pg095_merge.merge.open_inference`, supplying the same staged `model_dir`, expected GPU UUID, deterministic execution settings, and declared prompt as in the native factory. The selected RAWs must match each other's complete numerical, model, and source identities.
