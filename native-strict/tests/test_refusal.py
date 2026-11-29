@@ -3,6 +3,14 @@ import pytest
 import torch
 from qwen_image_strict.execution import policy,admission
 
+def test_mislabeled_control_refused_before_native_assets():
+    from qwen_image_strict.lifecycle import validate
+    rows = [dict(neutral='cup', positive='warm cup'),
+            dict(neutral='desk', positive='warm desk', control=True)]
+    with pytest.raises(ValueError, match='identical neutral and positive'):
+        validate(dict(rows=rows, conditioning_precision='float32'))
+
+
 def test_gpu_guard_refuses_before_cuda_query(monkeypatch):
     monkeypatch.setattr(torch.cuda,'device_count',lambda:pytest.fail('CUDA queried without guardian'))
     with pytest.raises(ValueError,match='guardian'):

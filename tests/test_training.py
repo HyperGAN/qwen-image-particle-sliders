@@ -14,6 +14,25 @@ from qwen_image_sliders.tiny import TinyRuntime
 from qwen_image_sliders.train import train
 
 
+@pytest.mark.parametrize("flag,positive", [(True, "warmer target"), ("false", "neutral")])
+def test_mislabeled_controls_refused_before_teacher_capture(tmp_path, flag, positive):
+    from qwen_image_sliders.lifecycle import validate
+    from qwen_image_sliders.teachers import paired_records
+
+    rows = [
+        {"neutral": "room", "positive": "warm room"},
+        {"neutral": "neutral", "positive": positive, "control": flag},
+    ]
+    spec = tmp_path / "prompts.json"
+    spec.write_text(json.dumps({"rows": rows}))
+    with pytest.raises(ValueError, match="control"):
+        load_prompts(spec)
+    with pytest.raises(ValueError, match="control"):
+        validate({"rows": rows})
+    with pytest.raises(ValueError, match="control"):
+        paired_records(None, rows, seed=7, height=32, width=32)
+
+
 def assert_same(left, right):
     if isinstance(left, torch.Tensor):
         assert torch.equal(left, right)

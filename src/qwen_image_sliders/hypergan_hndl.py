@@ -195,6 +195,7 @@ def build_game(
     from qwen_image_sliders.image_bindings import QwenImage21ResponseAdapter, image_condition_features
 
     from .learning_rates import resolve_alias
+    from .teachers import checked_edit_rms
     from .train import response_rows
 
     rates = resolve_alias(lr=lr, g_lr=g_lr, d_lr_mult=d_lr_mult, prior_lr_mult=prior_lr_mult)
@@ -203,10 +204,7 @@ def build_game(
         raise ValueError("batch must be an integer in [2,512]")
     edits = []
     for record in records:
-        delta = record["target"] - record["neutral"]
-        if not torch.isfinite(delta).all():
-            raise ValueError("non-finite paired teacher velocity")
-        rms = float(delta.double().square().mean().sqrt())
+        rms = checked_edit_rms(record["target"], record["neutral"], record["control"])
         if not record["control"] and rms > 1e-8:
             edits.append(rms)
     if len(edits) < 2:

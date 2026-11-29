@@ -16,6 +16,8 @@ def build_game(runtime, records, stamp, declared, seed, *, steps, preset='bispf_
     for row in records:
         delta=row['target']-row['neutral']
         if not torch.isfinite(delta).all():raise ValueError('nonfinite native teacher delta')
+        if row['control'] and not torch.equal(row['target'],row['neutral']):
+            raise ValueError('Qwen control teacher velocity differs from its neutral')
         rms=float(delta.double().square().mean().sqrt())
         if not row['control'] and rms>1e-8:edits.append(rms)
     if len(edits)<2:raise ValueError('two actual nondegenerate edit rows required')

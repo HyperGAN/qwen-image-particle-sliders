@@ -31,26 +31,36 @@ def _render(owner, strength, steps, effective_strength, request):
     runtime = owner.runtime
     network = owner.native.network
     scope = ExitStack()
+    scheduler = None
     sigmas = None
     strengths = []
 
     def before(_model, _args, kwargs):
-        nonlocal sigmas
+        nonlocal scheduler, sigmas
         position = len(strengths)
         if position >= steps:
             raise RuntimeError("Qwen made extra denoiser calls")
         if sigmas is None:
-            sigmas = runtime.pipe.scheduler.sigmas.detach().cpu().tolist()
+            scheduler = runtime.pipe.scheduler
+            sigmas = scheduler.sigmas.detach().cpu().tolist()
             if len(sigmas) != steps + 1 or any(
                 not isfinite(start) or not isfinite(end) or start <= end for start, end in pairwise(sigmas)
             ):
                 raise RuntimeError("Qwen native Euler grid differs from the requested step count")
+        if (
+            runtime.pipe.scheduler is not scheduler
+            or scheduler.sigmas[position : position + 2].detach().cpu().tolist()
+            != sigmas[position : position + 2]
+        ):
+            raise RuntimeError("Qwen native sigma grid changed during the schedule")
         effective = effective_strength(position, kwargs)
         scope.enter_context(network.scaled(effective))
         strengths.append(effective)
 
-    def after(_model, _args, _output):
+    def after(_model, _args, output):
         scope.close()
+        if output is not None and runtime.pipe.scheduler is not scheduler:
+            raise RuntimeError("Qwen native scheduler changed during the schedule")
 
     with ExitStack() as handles:
         handles.callback(runtime.model.register_forward_pre_hook(before, with_kwargs=True).remove)
@@ -59,4 +69,8 @@ def _render(owner, strength, steps, effective_strength, request):
         output = owner.render(strength=strength, steps=steps, **request)
     if len(strengths) != steps:
         raise RuntimeError("Qwen finished before applying all scheduled strengths")
+    if scheduler.step_index != steps:
+        raise RuntimeError("Qwen finished without advancing each native solver interval")
+    if scheduler.sigmas.detach().cpu().tolist() != sigmas:
+        raise RuntimeError("Qwen native sigma grid changed during the schedule")
     return output, {"sigmas": sigmas, "effective_strengths": strengths}
