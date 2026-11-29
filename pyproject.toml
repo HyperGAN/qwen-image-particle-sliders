@@ -18,12 +18,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 dev = ["pytest>=8,<10", "ruff>=0.8", "build>=1", "setuptools>=84.2.1"]
 hndl = ["hndl==0.8.2; python_version < '3.15'"]
 
 [project.scripts]
 qwen-slider-train = "qwen_image_sliders.train:main"
-qwen-slider-infer = "qwen_image_sliders.infer:main"
+qwen-slider-infer = "qwen_image_sliders.merge_infer:main"
 qwen-slider-preflight = "qwen_image_sliders.runtime:main"
 
 [project.urls]
@@ -50,3 +51,6 @@ qwen = "qwen_image_sliders.lifecycle:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 qwen = "qwen_image_sliders.inference:INFERENCE_BACKEND"
+
+[project.entry-points."particle_sliders.merge_backends"]
+qwen-image = "qwen_image_sliders.merge_provider:merge"
