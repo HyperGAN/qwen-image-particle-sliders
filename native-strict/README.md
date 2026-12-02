@@ -1,5 +1,7 @@
 # Qwen-Image 2.1 strict native candidate
 
+The current native candidate uses PyTorch 2.13.0+cu126. Earlier readiness and numerical receipts describe the previous wheel set. Check the new candidate on the target GPU before reusing performance, memory or model-output measurements.
+
 This separate opt-in package prepares current native learning-rate experiments.
 The release package, historical checkpoints and closed HNDL cohorts retain their
 original source and installation routes. No pretrained execution or rate is

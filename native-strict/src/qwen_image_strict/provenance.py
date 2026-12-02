@@ -8,7 +8,7 @@ import sys
 from . import BASE, CORE
 from .assets import digest
 
-VERSIONS = {"torch": "2.9.1", "torchvision": "0.24.1", "diffusers": "0.41.0.dev0",
+VERSIONS = {"torch": "2.13.0", "torchvision": "0.28.0", "diffusers": "0.41.0.dev0",
     "transformers": "5.17.0", "accelerate": "1.15.0", "safetensors": "0.8.0",
     "hypergan": "2.0.0", "hndl": "0.10.0", "Pillow": "13.0.0", "numpy": "2.5.4", "huggingface-hub": "1.33.0", "tokenizers": "0.23.3"}
 PACKAGES = {"Pillow": "PIL", "huggingface-hub": "huggingface_hub"}
@@ -79,8 +79,8 @@ def runtime_sources():
     require_origin("diffusers", "https://github.com/huggingface/diffusers.git", "1d5d056ecff3a8c1d887a7dd1aa66ca4a0323458")
     require_origin("hypergan", "https://github.com/HyperGAN/HyperGAN.git", "5f368a3770cf5bdae0448995c9f76e29af8049f7")
     import torch
-    if torch.__version__ != "2.9.1+cu128" or torch.version.cuda != "12.8":
-        raise ValueError("strict native execution requires actual Torch2.9.1+cu128")
+    if torch.__version__ != "2.13.0+cu126" or torch.version.cuda != "12.6":
+        raise ValueError("strict native execution requires actual Torch2.13.0+cu126")
     return result
 
 
