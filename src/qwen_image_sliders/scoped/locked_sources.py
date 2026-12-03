@@ -3,23 +3,23 @@
 ORIGINAL = {
     "__init__.py": {
         "bytes": 83,
-        "sha256": "9e959e2ca86d9b4e708d37be4c1b98fc90401edd341ba7c4c98adf45f5ddeae5",
+        "sha256": "23092a0d7ebbdfa88353da5714e2e432317ed3f0ad305931c6d8c87270b8f201",
     },
     "adapters.py": {
         "bytes": 3560,
         "sha256": "7878c9edb1780713503134bdf851ec7344f1a8c586a6bbcbfc9d5da7ab58a26b",
     },
     "backend.lock.json": {
-        "bytes": 31492,
-        "sha256": "42c9ae743968e6fe4adb9e3919a254451963610b76c2b84b1bbde53b706f6c61",
+        "bytes": 40001,
+        "sha256": "00a5e1ab76c7deecb9622ed852e3f44fb135e5d852748abe745f19641997d83e",
     },
     "checkpoint.py": {
         "bytes": 4231,
         "sha256": "4eae2164747742b9a13d3327319b5b269b5f94dce2eee9856cad7e3b903faab0",
     },
     "contracts.py": {
-        "bytes": 2886,
-        "sha256": "d7cdca31d148cccffeed5a296a3ebe5f05b42e86717515e2f725b4dd739241a1",
+        "bytes": 2997,
+        "sha256": "1a56a4a10416a7815075ea020fbd724fe8bd69716a2b3190b2307696d949fbcb",
     },
     "core_profile.py": {
         "bytes": 1387,
@@ -39,8 +39,8 @@ ORIGINAL = {
         "sha256": "7c922fe741cdf151577b21cc62cef729a72551bef0cdf637f8c79c06cbcbd195",
     },
     "lifecycle.py": {
-        "bytes": 13293,
-        "sha256": "d0d6d98ef908b10710e04225a630851baffd99f268c1c3e013224e8f64b28c23",
+        "bytes": 13366,
+        "sha256": "e56ad443120da2297685364d3dd397ca24da4e102e5b0f03cfdc7ede27ed04de",
     },
     "projection.py": {
         "bytes": 156,
@@ -64,7 +64,7 @@ ORIGINAL = {
     },
     "tiny.py": {"bytes": 2940, "sha256": "bf7e432da104a7b40b050a8017ec09a85f315ae3db427cd263c925d932222031"},
     "train.py": {
-        "bytes": 16765,
-        "sha256": "28f160918395a94c97903b0b1d6f79efcb61950d03e86b0c37cfef7071bf624b",
+        "bytes": 16797,
+        "sha256": "65fb179f21b9c38214ff3886f7db0a094b0f852bd96fc2d1f2fdc8145aede369",
     },
 }

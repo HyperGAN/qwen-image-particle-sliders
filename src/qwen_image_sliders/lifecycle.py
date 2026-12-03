@@ -5,6 +5,9 @@ from contextlib import contextmanager
 from copy import deepcopy
 
 from particle_sliders.lifecycle import Backend, Binding, Capabilities, native_cleanup
+from particlegan.recipes import DEFAULT_RECIPE
+
+from .contracts import TRAINING_PRESETS
 
 _TRAIN = {
     "rows",
@@ -206,7 +209,7 @@ def validate(options):
         or len(options["rows"]) * records > 128
     ):
         raise ValueError("invalid Qwen teacher record budget")
-    if options.get("preset", "bispf_optimized") not in ("bispf", "bispf_optimized"):
+    if options.get("preset", DEFAULT_RECIPE) not in TRAINING_PRESETS:
         raise ValueError("unsupported Qwen PG preset")
     if any(type(options.get(key, 32)) is not int for key in ("height", "width")):
         raise ValueError("Qwen height and width must be integers")

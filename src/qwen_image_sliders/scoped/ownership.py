@@ -16,7 +16,7 @@ def require():
     require_current_core()  # Verify the complete core and engine source closures.
     dist = distribution("qwen-image-particle-sliders")
     root = Path(dist.locate_file("qwen_image_sliders")).absolute()
-    if dist.version != "0.3.0" or Path(__file__).absolute().parent != root / "scoped":
+    if dist.version != "0.3.1" or Path(__file__).absolute().parent != root / "scoped":
         raise RuntimeError("new namespace must belong to the original installed product distribution")
     for name, pin in ORIGINAL.items():
         raw = (root / name).read_bytes()

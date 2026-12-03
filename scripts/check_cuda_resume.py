@@ -1,4 +1,4 @@
-"""Offline native CPU PG0.11.1 resume proof (historical command name retained)."""
+"""Offline native CPU PG0.16.0 resume proof (historical command name retained)."""
 
 import argparse
 import hashlib
@@ -36,10 +36,14 @@ def fingerprint(value):
 
 
 def main():
+    from particlegan.recipes import DEFAULT_RECIPE
+
+    from qwen_image_sliders.contracts import TRAINING_PRESETS
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dummy", action="store_true", required=True, help="CPU native fixture only")
     parser.add_argument("--outdir", type=Path, required=True)
-    parser.add_argument("--preset", choices=("bispf", "bispf_optimized"), default="bispf_optimized")
+    parser.add_argument("--preset", choices=TRAINING_PRESETS, default=DEFAULT_RECIPE)
     args = parser.parse_args()
     args.outdir.mkdir(parents=True, exist_ok=True)
     full, split = args.outdir / "full", args.outdir / "split"
