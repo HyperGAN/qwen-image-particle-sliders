@@ -131,7 +131,7 @@ def stage(root, destination, core_wheel=None, *, public_core=False):
         'requires-python = ">=3.11"': 'requires-python = ">=3.11,<3.15"',
         "hndl==0.8.2": "hndl==0.10.0",
         '[project.entry-points."particle_sliders.merge_backends"]\nqwen-image = "qwen_image_sliders.merge_provider:merge"\n': "",
-        'qwen-slider-train = "qwen_image_sliders.train:main"\n': "",
+        'qwen-slider-train = "qwen_image_sliders.train_cli:main"\n': "",
         'qwen-slider-infer = "qwen_image_sliders.merge_infer:main"\n': "",
         'qwen = "qwen_image_sliders.lifecycle:BACKEND"': 'qwen-hndl = "qwen_image_sliders.hypergan_hndl_lifecycle:BACKEND"',
         'qwen = "qwen_image_sliders.inference:INFERENCE_BACKEND"': 'qwen-hndl = "qwen_image_sliders.hypergan_hndl_inference:INFERENCE_BACKEND"',
