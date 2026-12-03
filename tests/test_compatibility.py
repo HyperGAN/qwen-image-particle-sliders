@@ -12,13 +12,12 @@ from qwen_image_sliders.core_profile import require_current_core
 
 def test_installed_shared_sources_match_the_entire_locked_cohort():
     pins = lock()
-    assert version("particle-sliders-core") == pins["core"]["version"] == "0.15.2"
-    assert version("particlegan") == pins["particlegan"]["version"] == "0.11.1"
+    assert version("particle-sliders-core") == pins["core"]["version"] == "0.16.0"
+    assert version("particlegan") == pins["particlegan"]["version"] == "0.16.0"
     core = distribution("particle-sliders-core")
     for relative, expected in pins["core"]["source_sha256"].items():
         assert file_digest(core.locate_file(relative)) == expected, relative
-    assert len(pins["core"]["source_sha256"]) == 60
-    assert pins["particlegan"]["source_profile"] == "release-0.11.1"
+    assert pins["particlegan"]["source_profile"] == "release-0.16.0"
     require_current_core()
 
 

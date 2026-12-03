@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+from particlegan.recipes import DEFAULT_RECIPE
+
 from qwen_image_sliders.contracts import formulation
 from qwen_image_sliders.learning_rates import resolve_alias
 from qwen_image_sliders.lifecycle import validate
@@ -18,7 +20,7 @@ def configuration(
     trajectory_steps=4,
     records_per_pair=2,
     gradient_checkpointing=False,
-    preset="bispf_optimized",
+    preset=DEFAULT_RECIPE,
     lr=None,
     d_lr_mult=None,
     prior_lr_mult=None,
@@ -49,6 +51,6 @@ def configuration(
         ema_decay=None,
         **rates,
     )
-    validate(result)  # Exact original core/PG/formulation/runtime-option guards.
+    validate(result)  # Validate the installed core, ParticleGAN, formulation and runtime options.
     formulation(batch=batch, lr=rates.get("lr"))
     return result

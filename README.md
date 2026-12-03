@@ -1,6 +1,6 @@
 > **Calculated memory planning:** training **108 GiB VRAM / 32 GiB host RAM** (512×512, B=2, BF16 frozen; FP32 routed adapter/critic); sampling **52 GiB VRAM / 32 GiB host RAM** (512×512). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
 
-> **Current source uses core 0.15.2 and ParticleGAN 0.11.1.** Native pretrained execution remains unqualified for this package's default cohort.
+> **Current source uses core 0.16.0 and ParticleGAN 0.16.0.** Native pretrained execution remains unqualified for this package's default cohort.
 
 For the common session/CLI interface, see [LIFECYCLE.md](LIFECYCLE.md).
 The scoped RAW inference owner supports [scheduled strength](SCOPED.md#scheduled-strength)
@@ -23,7 +23,7 @@ research result, not a migration or new qualification of the default cohort.
 **Built with Qwen.** A separate HyperGAN product for the official
 [`Qwen/Qwen-Image-2.1`](https://huggingface.co/Qwen/Qwen-Image-2.1) checkpoint,
 using `QwenImage21Pipeline` and the pinned shared
-[`particle-sliders-core`](https://github.com/HyperGAN/particle-sliders/tree/ec1161f5d74481be3540cb0dfa63d0e8f8b54e90/packages/particle-sliders-core).
+[`particle-sliders-core`](https://github.com/HyperGAN/particle-sliders/tree/317e0c1c1a234db5d440ab3fad97f50b62e0a04b/packages/particle-sliders-core).
 
 The training CLI uses the installed shared `ConditionalParticleGAN` game and the
 native `QwenImage21ResponseAdapter`. It trains the actual
@@ -31,6 +31,8 @@ hooked routed maps and 128x4 particle bank on native spatial VAE velocity fields
 Inference uses the same raw trained maps/particles and the native Qwen pipeline at strengths
 **0–1**; strength zero bypasses hooks exactly. There is no MSE training loop or
 copied GAN engine.
+
+For existing RAW and FULL artifacts, use their producing source revision and dependency pins. The [0.11.1 cohort](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/0dd0365689320f46b651f575194138fbc5c5313d) records the previous default.
 
 The [published source archive](https://github.com/HyperGAN/qwen-image-particle-sliders/blob/7ea24d2072324bb707e0f7ceb6e5f30d048dff19/README.md) records the earlier CPU and CUDA
 qualifications. Pretrained image quality and convergence remain unqualified for
@@ -51,7 +53,7 @@ when distributing trained adapters. No base model weights are included.
 
 ## Install
 
-Python 3.11 or 3.12. Install compatible PyTorch **>=2.6** and torchvision builds for
+Python 3.11 or 3.12. Install compatible PyTorch **>=2.13** and torchvision **>=0.28** builds for
 your machine first, then install the package (including exact core, ParticleGAN and
 Diffusers source pins):
 
@@ -142,7 +144,7 @@ CFG=1 with KV caching disabled. Native packing uses unpatched 64-channel latents
 model time is scheduler time/1000, and dynamic timestep shifting follows the pinned
 scheduler. Teachers are captured on CPU with at most 128 retained records. The shared game
 uses native `[1,C,1,H,W]` response fields and balanced row sampling; its batch must
-be at least two. Choose `--preset bispf` or the default `bispf_optimized`.
+be at least two. Fresh training defaults to ParticleGAN’s stock Unified v17. Use `--preset bispf` or `--preset bispf_optimized` to select another supported recipe.
 `--g-lr` overrides the recipe base learning rate, including derived critic/prior rates.
 An optional HNDL 0.8.2 critic uses the shared source-defined raw-logit builder:
 install `.[hndl]` and choose `--critic hndl`. It is a separate checkpoint architecture.

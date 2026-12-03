@@ -1,4 +1,4 @@
-"""Train native Qwen-Image 2.1 responses with the installed ParticleGAN 0.11.1 API."""
+"""Train native Qwen-Image 2.1 responses with the installed ParticleGAN 0.16.0 API."""
 
 import argparse
 import json
@@ -9,12 +9,13 @@ from particle_sliders.backends import ResponseRow
 from particle_sliders.engine import ConditionalParticleGAN
 from particle_sliders.lifecycle import advance, atomic_json, atomic_save
 from particle_sliders.readout_critic import ConditionalReadoutCritic
+from particlegan.recipes import DEFAULT_RECIPE
 
 from qwen_image_sliders.image_bindings import QwenImage21ResponseAdapter, image_condition_features
 
 from .adapters import AdapterBank
 from .checkpoint import metadata, save_adapter
-from .contracts import canonical, file_digest, formulation, validate_shape
+from .contracts import TRAINING_PRESETS, canonical, file_digest, formulation, validate_shape
 from .teachers import checked_edit_rms, load_prompts, paired_records
 
 
@@ -59,7 +60,7 @@ def build_game(
     seed,
     *,
     steps=4,
-    preset="bispf_optimized",
+    preset=DEFAULT_RECIPE,
     g_lr=None,
     lr=None,
     d_lr_mult=None,
@@ -143,7 +144,7 @@ def train(
     prior_lr_mult=None,
     resume=None,
     gradient_checkpointing=False,
-    preset="bispf_optimized",
+    preset=DEFAULT_RECIPE,
     stop_after=None,
     critic_kind="readout",
 ):
@@ -155,7 +156,7 @@ def train(
         stop_after = steps
     if type(stop_after) is not int or not 1 <= stop_after <= steps:
         raise ValueError("stop-after must be between one and the fixed steps budget")
-    if preset not in ("bispf", "bispf_optimized"):
+    if preset not in TRAINING_PRESETS:
         raise ValueError("unsupported PG preset")
     if critic_kind not in ("readout", "hndl"):
         raise ValueError("unsupported critic architecture")
@@ -355,7 +356,7 @@ def main(argv=None):
     parser.add_argument("--stop-after", type=int, help="checkpoint after this many total updates")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--batch", type=int, default=2)
-    parser.add_argument("--preset", choices=("bispf", "bispf_optimized"), default="bispf_optimized")
+    parser.add_argument("--preset", choices=TRAINING_PRESETS, default=DEFAULT_RECIPE)
     parser.add_argument("--critic", choices=("readout", "hndl"), default="readout")
     parser.add_argument(
         "--g-lr", type=float, help="PG base learning rate, including derived critic/prior rates"

@@ -6,7 +6,9 @@ import math
 from importlib.resources import files
 
 from particle_sliders import winning_formulation
+from particlegan.recipes import DEFAULT_RECIPE
 
+TRAINING_PRESETS = (DEFAULT_RECIPE, "bispf", "bispf_optimized")
 FORMAT = "qwen-image21-routed-particle-engine-v2"
 PROTOCOL = {
     "id": "qwen-image21-t2i-native-velocity-engine-v2",

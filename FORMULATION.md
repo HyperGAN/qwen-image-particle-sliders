@@ -9,8 +9,8 @@ row sampling or checkpoint restoration.
 The architecture still uses `winning_formulation().bridge()` for each routed
 attention-output residual and its 128x4 particle bank. The architecture stamp's
 historical gmix training fields do not select the new game. The actual objective
-is the released ParticleGAN 0.11.1 `bispf_optimized` recipe, or explicitly selected
-`bispf`. `--g-lr` overrides the public recipe's **base learning rate**, including
+is the released ParticleGAN 0.16.0 Unified v17 recipe by default. The CLI
+also supports explicit `bispf` and `bispf_optimized` selections. `--g-lr` overrides the public recipe's **base learning rate**, including
 its derived critic and prior rates. The resolved recipe is recorded in exports
 and bound in checkpoints. No reconstruction/MSE loss or legacy FormulationGame
 runs through the training CLI.
@@ -44,9 +44,9 @@ Training uses a fixed `--steps` recipe budget. `--stop-after` writes a resumable
 checkpoint before that budget is exhausted; resume retains the same budget and
 configuration. The shared checkpoint binds recipe, all native rows/conditions,
 source/runtime/model identity, optimizer and penalty state, row coverage and RNG.
-The current product trainer adds no host EMA or learning-rate schedule. Both
-selected upstream presets disable EMA and keep effective learning rates constant;
-the historical architecture stamp does not override either behavior.
+The product trains, evaluates and exports raw current weights. Select
+`ema_decay=None` in lifecycle configurations. The installed upstream recipe
+owns the optimizer and its rates.
 
 Raw safetensors exports contain the exact trained adapter and particle parameters,
 separate from full resumable checkpoints. Inference
