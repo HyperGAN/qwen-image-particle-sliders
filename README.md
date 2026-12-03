@@ -174,6 +174,10 @@ qwen-slider-train <original options> --steps 1600 \
   --resume /ml2/qwen-sliders/warm-light/training.pt --outdir /ml2/qwen-sliders/warm-light
 ```
 
+Use the same resume command if the run reached its full budget and release of
+`adapter.safetensors`, `adapter.json`, or `run.json` was interrupted. The CLI verifies
+the saved FULL, recipe, and log, then finishes RAW publication at the saved step.
+
 CPU tests compare every checkpoint field and raw export for uninterrupted versus
 resumed updates under both PG presets. This does not establish equivalence across
 hardware or runtime changes. Resume uses `weights_only=True`; inference uses
