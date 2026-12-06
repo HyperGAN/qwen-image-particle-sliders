@@ -1,6 +1,8 @@
-> **Calculated memory planning:** training **108 GiB VRAM / 32 GiB host RAM** (512×512, B=2, BF16 frozen; FP32 routed adapter/critic); sampling **52 GiB VRAM / 32 GiB host RAM** (512×512). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
+> **Historical output-only profile memory planning:** training **108 GiB VRAM / 32 GiB host RAM** (512×512, B=2, BF16 frozen; FP32 routed adapter/critic); sampling **52 GiB VRAM / 32 GiB host RAM** (512×512). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
 
-> **Current source uses core 0.16.0 and ParticleGAN 0.16.0.** Native pretrained execution remains unqualified for this package's default cohort.
+> Fresh `qwen-slider-train` uses **anima-2b-v2**, ParticleGAN 0.16.2 and the stock unified_v17 objective. One shared 256×4 cloud drives rank-16, width-96 branches on every block's Q/K/V/O projections. A spectrally normalized per-position critic compares the candidate and reference with the same neutral at sigma 0.15 and response scale 1. The native 5D VAE velocity field supplies the critic's positions. We verified two CPU updates, FULL continuation and RAW latent replay on a tiny QwenImage21 transformer initialized from random weights. Pretrained effect quality and memory remain unmeasured.
+
+Use lifecycle backend `qwen-anima-v2` for new jobs. The previous `qwen` lifecycle, native `--profile legacy` and old RAW/FULL keep their original core and PG 0.16.0 environment. FULL resume and single RAW inference read the saved profile. To reproduce a historical environment, install [the previous product revision](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/75d9fb44f442f64cc620eb30acf4ca0c39e85b50) in a separate environment.
 
 For the common session/CLI interface, see [LIFECYCLE.md](LIFECYCLE.md).
 The scoped RAW inference owner supports [scheduled strength](SCOPED.md#scheduled-strength)

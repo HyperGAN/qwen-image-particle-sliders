@@ -54,7 +54,7 @@ def _history(outdir, completed, receipt, published):
     return first, last
 
 
-def _recover(argv, outdir, checkpoint, state):
+def _recover(argv, outdir, checkpoint, state, owner):
     completed = state["game"]["completed_steps"]
     receipt_path = outdir / "run.json"
     receipt = json.loads(receipt_path.read_text()) if receipt_path.is_file() else None
@@ -64,7 +64,7 @@ def _recover(argv, outdir, checkpoint, state):
         stage = Path(staging)
         # The source-pinned trainer already validates and exports a final FULL into
         # an empty directory. Use the same options, native owner and exact reader.
-        train.main([*argv, "--resume", str(checkpoint), "--outdir", staging])
+        owner([*argv, "--resume", str(checkpoint), "--outdir", staging])
         restored = json.loads((stage / "run.json").read_text())
         metadata = restored["metadata"]
         if _published_step(metadata, state) != completed or restored["last"] is not None:
@@ -110,12 +110,28 @@ def _recover(argv, outdir, checkpoint, state):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    if "-h" in argv or "--help" in argv:
-        return train.main(argv)
     routing = argparse.ArgumentParser(add_help=False)
     routing.add_argument("--outdir", type=Path, default=Path("outputs/warm-light"))
     routing.add_argument("--resume", type=Path)
+    routing.add_argument("--profile", choices=("legacy", "anima-2b-v2"))
     args, _ = routing.parse_known_args(argv)
+    profile = args.profile
+    if args.resume and args.resume.is_file():
+        state = torch.load(args.resume, map_location="cpu", weights_only=True, mmap=True)
+        saved = state["metadata"].get("profile", "legacy")
+        if profile and profile != saved:
+            raise ValueError("Qwen FULL training profile differs from --profile")
+        profile = saved
+        del state
+    if profile == "legacy":
+        profile_parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+        profile_parser.add_argument("--profile")
+        _, argv = profile_parser.parse_known_args(argv)
+        owner = train.main
+    else:
+        from .cycle28_train import main as owner
+    if "-h" in argv or "--help" in argv:
+        return owner(argv)
     checkpoint = args.outdir / "training.pt"
     if args.resume is not None and checkpoint.is_file() and args.resume.is_file():
         with WeakFileLock(args.outdir / ".qwen-training.lock", timeout=1):
@@ -132,8 +148,8 @@ def main(argv=None):
                 state.get("schema") == "qwen-native-engine-training-v1"
                 and state["game"]["completed_steps"] == state["run_config"]["steps"]
             ):
-                return _recover(argv, args.outdir, checkpoint, state)
-    return train.main(argv)
+                return _recover(argv, args.outdir, checkpoint, state, owner)
+    return owner(argv)
 
 
 if __name__ == "__main__":

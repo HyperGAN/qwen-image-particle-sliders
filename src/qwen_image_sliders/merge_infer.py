@@ -14,6 +14,18 @@ def main(argv=None):
     candidate = first.parse_known_args(argv)[0].adapter
     if candidate is None or not candidate.is_file():
         return single(argv)
+    from safetensors import SafetensorError
+
+    from .checkpoint import read_metadata
+
+    try:
+        v2 = read_metadata(candidate).get("profile") == "anima-2b-v2"
+    except (ValueError, SafetensorError):
+        v2 = False
+    if v2:
+        from .cycle28_infer import main
+
+        return main(argv)
     try:
         from particle_slider_merging.union import is_union
     except ImportError:

@@ -34,6 +34,7 @@ def test_stable_wheel_excludes_modern_runtime_and_dirty_build_artifacts(tmp_path
         names = archive.namelist()
         assert not any("hypergan_hndl" in name or name.endswith("hypergan-hndl.lock.json") for name in names)
         assert "qwen_image_sliders/train.py" in names
+        assert "qwen_image_sliders/cycle28_train.py" in names
         assert "qwen_image_sliders/adaptive_inference.py" in names
         assert "qwen_image_sliders/backend.lock.json" in names
         (meta,) = [name for name in names if name.endswith(".dist-info/METADATA")]
@@ -42,4 +43,4 @@ def test_stable_wheel_excludes_modern_runtime_and_dirty_build_artifacts(tmp_path
         (core,) = [
             value for value in metadata.get_all("Requires-Dist") if value.startswith("particle-sliders-core")
         ]
-        assert "317e0c1c1a234db5d440ab3fad97f50b62e0a04b" in core
+        assert "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03" in core

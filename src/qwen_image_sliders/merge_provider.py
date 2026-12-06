@@ -6,7 +6,8 @@ from particle_slider_merging.image_projections import install_branches, native_i
 from particle_slider_merging.union import open_union, read_manifest, write_union
 
 MODEL = "qwen-image"
-_RAW = native_image_provider(MODEL, ("qwen",), "qwen")
+_BACKENDS = ("qwen", "qwen-anima-v2")
+_RAW = native_image_provider(MODEL, _BACKENDS, "qwen")
 
 
 def _stable(path):
@@ -30,31 +31,47 @@ def _identity(path, model):
     if not _stable(path):
         from particle_slider_merging.native import raw_identity
 
-        return raw_identity(path, ("qwen",))
+        return raw_identity(path, _BACKENDS)
     meta = read_metadata(path)
-    if meta["protocol"] != PROTOCOL or meta.get("attribution") != "Built with Qwen":
+    modern = meta.get("profile") == "anima-2b-v2"
+    if modern:
+        from . import cycle28
+    protocol = cycle28.PROTOCOL if modern else PROTOCOL
+    if meta["protocol"] != protocol or meta.get("attribution") != "Built with Qwen":
         raise ValueError("Expected a native Qwen-Image 2.1 adapter")
     state = load_file(str(path))
-    stamp, declared = formulation(declared=meta["formulation"]["declared"])
-    if meta["formulation"] != formulation_record(stamp, declared):
-        raise ValueError("Unsupported Qwen formulation")
     targets = meta["targets"]
-    if not targets or targets != [f"transformer_blocks.{i}.attn.to_out.0" for i in range(len(targets))]:
-        raise ValueError("Unexpected Qwen target order")
     first = state["bank.layers.0.down.weight"]
-    if first.ndim != 2 or first.shape[1] < 1:
-        raise ValueError("Invalid Qwen projection width")
+    if first.ndim != 2 or first.shape[1] < 1 or not targets:
+        raise ValueError("Invalid Qwen projection width or targets")
     width = first.shape[1]
-    # Qwen 2.1 attention-output targets are square. Construct a metadata-only
-    # reference from the installed family's own stamp and routed projection.
-    with torch.device("meta"):
-        projection = RoutedProjection(torch.nn.Linear(width, width), stamp)
+    if modern:
+        winner = cycle28.require_profile()
+        names = [
+            f"transformer_blocks.{i}.attn.{part}"
+            for i in range(len(targets) // 4)
+            for part in cycle28.PROJECTIONS
+        ]
+        if meta["formulation"] != winner.geometry() or names != targets:
+            raise ValueError("Invalid Qwen cycle28 formulation or placement")
+        with torch.device("meta"):
+            projection = winner.Cycle28Branch(width, width)
+        shape = (winner.PARTICLES, winner.PARTICLE_DIM)
+    else:
+        stamp, declared = formulation(declared=meta["formulation"]["declared"])
+        if meta["formulation"] != formulation_record(stamp, declared) or targets != [
+            f"transformer_blocks.{i}.attn.to_out.0" for i in range(len(targets))
+        ]:
+            raise ValueError("Unsupported Qwen formulation or target order")
+        with torch.device("meta"):
+            projection = RoutedProjection(torch.nn.Linear(width, width), stamp)
+        shape = (declared["parts"], declared["particle_dim"])
     wanted = {
         f"bank.layers.{i}.{key}": tuple(t.shape)
         for i in range(len(targets))
         for key, t in projection.state_dict().items()
     }
-    wanted["particles"] = (declared["parts"], declared["particle_dim"])
+    wanted["particles"] = shape
     if {key: tuple(t.shape) for key, t in state.items()} != wanted:
         raise ValueError("Invalid native Qwen projection/particle schema")
     if any(v.dtype != torch.float32 or not torch.isfinite(v).all() for v in state.values()):
@@ -69,7 +86,6 @@ def _identity(path, model):
             "targets",
             "model_config_sha256",
             "scheduler_config_sha256",
-            "core_commit",
             "shared_api",
             "product_sources",
             "diffusers_commit",
@@ -77,6 +93,10 @@ def _identity(path, model):
             "validation_kind",
         )
     }
+    if modern:
+        cohort["profile"] = meta["profile"]
+    else:
+        cohort["core_commit"] = meta["core_commit"]
     cohort["tensor_shapes"] = wanted
     return cohort
 
@@ -113,6 +133,9 @@ class StableSession:
         try:
             leaves = self.stack.enter_context(open_union(artifact, model=MODEL))
             meta = read_metadata(leaves[0][0])
+            modern = meta.get("profile") == "anima-2b-v2"
+            if modern:
+                from . import cycle28
             if runtime is None:
                 if meta["validation_kind"] == "tiny-native-random-weights-synthetic-text":
                     from .tiny import TinyRuntime
@@ -125,18 +148,26 @@ class StableSession:
 
                     if not options.get("model_dir"):
                         raise ValueError("A staged Qwen model_dir is required")
-                    runtime = Runtime(
+                    loader = cycle28.Runtime if modern else Runtime
+                    runtime = loader(
                         options["model_dir"],
                         allow_hub=False,
                         cache_dir=options.get("cache_dir"),
                         device=options.get("device", "cpu"),
                     )
             self.runtime = runtime
-            stamp, declared = formulation(declared=meta["formulation"]["declared"])
-            self.bank = AdapterBank(runtime.model, stamp).to(runtime.device)
+            if modern:
+                self.bank = cycle28.Bank(runtime.model).to(runtime.device)
+            else:
+                stamp, declared = formulation(declared=meta["formulation"]["declared"])
+                self.bank = AdapterBank(runtime.model, stamp).to(runtime.device)
             self.stack.callback(self.bank.close)
+            expected = (
+                cycle28.metadata(runtime, self.bank)
+                if modern
+                else metadata(runtime, self.bank, stamp, declared)
+            )
             self.particles = torch.empty(self.bank.particle_shape, device=runtime.device)
-            expected = metadata(runtime, self.bank, stamp, declared)
             # The original product reader verifies every stored tensor and the
             # model/config/source hashes. Load the primary source last so its
             # mutable bank and cloud are live when the projection hooks run.
@@ -144,8 +175,10 @@ class StableSession:
 
             states = []
             for path, _ in leaves:
-                declared_i = read_metadata(path)["formulation"]["declared"]
-                expected_i = dict(expected, formulation=formulation_record(stamp, declared_i))
+                expected_i = expected
+                if not modern:
+                    declared_i = read_metadata(path)["formulation"]["declared"]
+                    expected_i = dict(expected, formulation=formulation_record(stamp, declared_i))
                 load_adapter(path, self.bank, self.particles, expected_i)
                 states.append(load_file(str(path)))
             primary = states[0]
