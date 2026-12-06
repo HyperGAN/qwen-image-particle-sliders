@@ -1,5 +1,11 @@
 # Shared game and native Qwen wiring
 
+Fresh `qwen-slider-train` and the `qwen-anima-v2` lifecycle use the shared `AnimaV2Game` on ParticleGAN 0.16.2. Every block receives a rank-16, width-96 cycle28 branch on each native Q/K/V/O projection. The branches share one 256×4 cloud. The game compares the student's native response to the matched positive teacher with the neutral response as common context. A width-128 MLP with three spectrally normalized linear layers scores each native spatial position. The stock unified_v17 game owns noise, optimizers and penalty. Sigma is 0.15, response scale is 1 and training uses RAW weights. The product records the profile in RAW and FULL, and FULL resume and single RAW inference select its reader automatically.
+
+## Historical PG 0.16.0 profile
+
+The following section documents `--profile legacy` and the `qwen` lifecycle in their original environment.
+
 The public training command executes `particle_sliders.engine.ConditionalParticleGAN`.
 `QwenImage21ResponseAdapter`, `ResponseRow`, `image_condition_features` and
 `ConditionalReadoutCritic` come from the product's native bindings and the installed shared core. There is no product

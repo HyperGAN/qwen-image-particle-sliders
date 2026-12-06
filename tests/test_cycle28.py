@@ -12,9 +12,9 @@ from qwen_image_sliders.checkpoint import read_metadata
 def test_default_cli_full_resume_and_native_raw(tmp_path):
     torch.set_num_threads(1)
     common = ["--dummy", "--seed", "17", "--steps", "2", "--outdir", str(tmp_path / "fit")]
-    train_cli.main([*common, "--stop-after", "1"])
+    assert train_cli.main([*common, "--stop-after", "1"]) is None
     full = tmp_path / "fit/training.pt"
-    train_cli.main([*common, "--resume", str(full)])
+    assert train_cli.main([*common, "--resume", str(full)]) is None
     packet = torch.load(full, weights_only=True)
     meta = packet["metadata"]
     signature = packet["game"]["config"]
@@ -88,3 +88,36 @@ def test_scoped_native_training_and_inference_use_the_same_profile():
     assert packet["specification"]["backend"] == BACKEND_NAME
     with open_inference(packet, backend=INFERENCE) as replay:
         assert torch.equal(replay.render(**request), expected)
+
+
+def test_merged_raw_keeps_each_cycle28_cloud_and_signed_projection(tmp_path):
+    from particle_slider_merging.task import merge
+
+    from qwen_image_sliders import cycle28
+    from qwen_image_sliders.checkpoint import save_adapter
+    from qwen_image_sliders.merge_provider import merge as provider
+    from qwen_image_sliders.tiny import TinyRuntime
+
+    runtime = TinyRuntime(11)
+    probe = torch.randn(1, 4, 32)
+    sources, contributions = [], []
+    strengths = (0.75, -0.25)
+    for index, strength in enumerate(strengths):
+        torch.manual_seed(100 + index)
+        bank = cycle28.Bank(runtime.model)
+        try:
+            particles = cycle28.require_profile().shared_particles()
+            with torch.no_grad():
+                for branch in bank.layers:
+                    branch.up.weight.normal_(std=0.05)
+                contributions.append([branch(probe, particles) * strength for branch in bank.layers])
+            path = tmp_path / f"source-{index}.safetensors"
+            save_adapter(path, bank.state_dict(), particles, cycle28.metadata(runtime, bank))
+            sources.append((path, strength))
+        finally:
+            bank.close()
+    merged = tmp_path / "merged.safetensors"
+    merge("qwen-image", sources, merged, provider=provider)
+    with provider.open_inference(merged, operation="render") as native:
+        for i, branch in enumerate(native.bank.layers):
+            assert torch.equal(branch(probe, native.particles), contributions[0][i] + contributions[1][i])

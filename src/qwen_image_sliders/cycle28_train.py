@@ -88,7 +88,7 @@ def main(argv=None):
             init = prior["run_config"]["initialization"]
             del prior
         config = dict(opts, recipe_overrides=lifecycle.rates(opts), initialization=init)
-        return _write_training(
+        _write_training(
             game, meta, config, args.outdir, args.resume, min(opts["steps"], args.stop_after or opts["steps"])
         )
     finally:
