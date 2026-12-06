@@ -12,9 +12,9 @@ from qwen_image_sliders.checkpoint import read_metadata
 def test_default_cli_full_resume_and_native_raw(tmp_path):
     torch.set_num_threads(1)
     common = ["--dummy", "--seed", "17", "--steps", "2", "--outdir", str(tmp_path / "fit")]
-    train_cli.main([*common, "--stop-after", "1"])
+    assert train_cli.main([*common, "--stop-after", "1"]) is None
     full = tmp_path / "fit/training.pt"
-    train_cli.main([*common, "--resume", str(full)])
+    assert train_cli.main([*common, "--resume", str(full)]) is None
     packet = torch.load(full, weights_only=True)
     meta = packet["metadata"]
     signature = packet["game"]["config"]
