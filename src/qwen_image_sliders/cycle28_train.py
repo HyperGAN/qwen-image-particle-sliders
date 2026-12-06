@@ -5,8 +5,7 @@ from pathlib import Path
 
 import torch
 
-from . import cycle28
-from . import cycle28_lifecycle as lifecycle
+from . import cycle28, cycle28_field, cycle28_field_lifecycle, cycle28_lifecycle
 from .teachers import load_prompts
 from .train import _existing_output, _write_training
 
@@ -67,6 +66,15 @@ def main(argv=None):
         if args.allow_hub or args.model_dir or args.cache_dir or args.device != "cpu":
             parser.error("--dummy requires CPU and accepts no download options")
         opts.update(height=32, width=32, trajectory_steps=4, steps=min(args.steps, 4))
+    lifecycle = cycle28_field_lifecycle
+    previous = None
+    if args.resume:
+        previous = torch.load(args.resume, map_location="cpu", weights_only=True, mmap=True)
+        recorded_field = previous["run_config"].get("training_field")
+        if recorded_field is None:
+            lifecycle = cycle28_lifecycle
+        elif recorded_field != cycle28_field.FIELD:
+            raise ValueError("Unknown Qwen training field in FULL checkpoint")
     lifecycle.validate(opts)
     cycle28.require_profile()
     _existing_output(args.outdir, args.resume)
@@ -82,12 +90,12 @@ def main(argv=None):
         game = binding.game
         meta = cycle28.metadata(game.backend.runtime, game.backend.adapter)
         init = game.fresh_initialization
-        if args.resume:
-            # Resume takes the FULL's initializer receipt and restores all actual state.
-            prior = torch.load(args.resume, map_location="cpu", weights_only=True, mmap=True)
-            init = prior["run_config"]["initialization"]
-            del prior
+        if previous is not None:
+            init = previous["run_config"]["initialization"]
+            del previous
         config = dict(opts, recipe_overrides=lifecycle.rates(opts), initialization=init)
+        if lifecycle is cycle28_field_lifecycle:
+            config["training_field"] = cycle28_field.FIELD
         _write_training(
             game, meta, config, args.outdir, args.resume, min(opts["steps"], args.stop_after or opts["steps"])
         )

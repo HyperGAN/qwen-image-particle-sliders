@@ -4,7 +4,7 @@ Current and new runs disable EMA explicitly with `ema_decay=None` and use RAW
 for training evaluation, export and inference. Do not create EMA comparisons.
 Historical EMA artifacts and their recorded tests keep their original loaders.
 
-Fresh sessions select `qwen-anima-v2` with the pinned shared core and ParticleGAN 0.16.2. This backend trains Q/K/V/O on native spatial velocity fields with the paired-form critic. The earlier `qwen` name remains bound to its historical dependency set. Open historical artifacts with their recorded source revisions.
+Fresh sessions select `qwen-anima-v2-image` with the pinned shared core and ParticleGAN 0.16.2. This backend trains Q/K/V/O on native spatial velocity fields with the paired-form critic. The preceding `qwen-anima-v2` lifecycle remains available to replay its original 5D FULL and native RAW. The earlier `qwen` name remains bound to its historical dependency set. Open historical artifacts with their recorded source revisions.
 
 The core owns preparation dispatch, updates, checkpoints, export,
 evaluation and cleanup. The product factory owns native loading/conditioning,
@@ -15,7 +15,7 @@ the core owns the exact released GAN dependency.
 
 ```python
 from particle_sliders.lifecycle import SessionConfig, open_session
-config = SessionConfig('qwen-anima-v2', 'qwen-anima-v2-cpu', dummy=True, steps=4,
+config = SessionConfig('qwen-anima-v2-image', 'qwen-anima-v2-cpu', dummy=True, steps=4,
     height=32, width=32, trajectory_steps=4, records_per_pair=2, ema_decay=None,
     rows=[dict(neutral='a red cup', positive='a shiny red cup'),
           dict(neutral='a blue bowl', positive='a shiny blue bowl')])

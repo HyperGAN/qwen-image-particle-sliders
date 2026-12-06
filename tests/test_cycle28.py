@@ -25,6 +25,8 @@ def test_default_cli_full_resume_and_native_raw(tmp_path):
         1.0,
     )
     assert meta["formulation"]["spectral_norm"] and len(meta["targets"]) == 8
+    assert packet["run_config"]["training_field"] == "native-single-image-BCHW-v1"
+    assert len(signature["response_shape"]) == 3
     assert [json.loads(x)["step"] for x in (tmp_path / "fit/train.jsonl").read_text().splitlines()] == [1, 2]
     raw = tmp_path / "fit/adapter.safetensors"
     assert read_metadata(raw)["training"]["completed_steps"] == 2
@@ -56,7 +58,7 @@ def test_scoped_native_training_and_inference_use_the_same_profile():
     from particle_sliders.inference import open_inference
     from particle_sliders.lifecycle import SessionConfig
 
-    from qwen_image_sliders.cycle28_lifecycle import BACKEND, BACKEND_NAME, INFERENCE
+    from qwen_image_sliders.cycle28_field_lifecycle import BACKEND, BACKEND_NAME, INFERENCE
 
     config = SessionConfig(
         BACKEND_NAME,
@@ -121,3 +123,110 @@ def test_merged_raw_keeps_each_cycle28_cloud_and_signed_projection(tmp_path):
     with provider.open_inference(merged, operation="render") as native:
         for i, branch in enumerate(native.bank.layers):
             assert torch.equal(branch(probe, native.particles), contributions[0][i] + contributions[1][i])
+
+
+def test_stock_large_image_penalty_on_native_qwen_fields(monkeypatch):
+    from particlegan._unified_v17 import penalty
+
+    from qwen_image_sliders import cycle28_field_lifecycle
+
+    torch.set_num_threads(2)
+    calls = []
+    original = penalty._separable_image_unit_perturbation
+
+    def record_image_probe(value, phase, *, salt):
+        calls.append(tuple(value.shape))
+        return original(value, phase, salt=salt)
+
+    monkeypatch.setattr(penalty, "_separable_image_unit_perturbation", record_image_probe)
+    options = {
+        "dummy": True,
+        "height": 544,
+        "width": 544,
+        "trajectory_steps": 2,
+        "records_per_pair": 1,
+        "steps": 1,
+        "seed": 7,
+        "rows": [
+            {"neutral": "red cup", "positive": "shiny red cup"},
+            {"neutral": "blue bowl", "positive": "glossy bowl"},
+        ],
+    }
+    binding = cycle28_field_lifecycle.prepare(options)
+    try:
+        game = binding.game
+        row = game.rows[0]
+        assert row.row.latent.shape == (1, 8, 1, 34, 34)
+        assert game.response_shape == (1, 8, 34, 34)
+        assert row.target.numel() == 9248
+        # The model still consumes and returns its own tensor layout. Compare
+        # every prepared target, neutral and generated coordinate with that path.
+        from qwen_image_sliders.cycle28 import NativeResponse
+
+        for field, condition in (("target", row.row.positive), ("neutral", row.row.neutral)):
+            with torch.no_grad():
+                native = NativeResponse._response(game.backend, row.row, condition=condition, scale=0)
+            assert torch.equal(getattr(row, field).unsqueeze(2), native)
+        with torch.no_grad():
+            native = NativeResponse._response(game.backend, row.row, scale=1)
+            assert torch.equal(game.backend.generated(row).unsqueeze(2), native)
+        report = game.step()
+        assert calls and all(shape[1:] == (8, 34, 34) for shape in calls)
+        assert report["step"] == 1 and 0 < report["d_pen"] < float("inf")
+    finally:
+        binding.close()
+
+
+def test_pre_field_cycle28_cli_full_and_raw_keep_original_reader(tmp_path):
+    from qwen_image_sliders import cycle28, cycle28_lifecycle
+    from qwen_image_sliders.teachers import load_prompts
+    from qwen_image_sliders.train import _write_training
+
+    torch.set_num_threads(1)
+    opts = {
+        "rows": load_prompts(None),
+        "seed": 7,
+        "steps": 2,
+        "batch": 2,
+        "device": "cpu",
+        "dummy": True,
+        "height": 32,
+        "width": 32,
+        "trajectory_steps": 4,
+        "records_per_pair": 2,
+        "gradient_checkpointing": False,
+        "preset": "unified_v17",
+        "critic_kind": "paired-form",
+    }
+    saved = tmp_path / "original"
+    binding = cycle28_lifecycle.prepare(opts)
+    try:
+        game = binding.game
+        config = dict(
+            opts, recipe_overrides=cycle28_lifecycle.rates(opts), initialization=game.fresh_initialization
+        )
+        meta = cycle28.metadata(game.backend.runtime, game.backend.adapter)
+        _write_training(game, meta, config, saved, None, 1)
+        game.step()
+        expected = {key: value.detach().clone() for key, value in game.network.state_dict().items()}
+    finally:
+        binding.close()
+    cli = ["--dummy", "--steps", "2", "--outdir", str(saved), "--resume", str(saved / "training.pt")]
+    assert train_cli.main(cli) is None
+    packet = torch.load(saved / "training.pt", weights_only=True)
+    assert "training_field" not in packet["run_config"]
+    assert len(packet["game"]["config"]["response_shape"]) == 4
+    assert expected.keys() == packet["game"]["network"].keys()
+    assert all(torch.equal(value, packet["game"]["network"][key]) for key, value in expected.items())
+    merge_infer.main(
+        [
+            "--dummy",
+            "--adapter",
+            str(saved / "adapter.safetensors"),
+            "--prompt",
+            "blue bowl",
+            "--out",
+            str(tmp_path / "archive.pt"),
+        ]
+    )
+    assert torch.isfinite(torch.load(tmp_path / "archive.pt", weights_only=True)["latents"]).all()
