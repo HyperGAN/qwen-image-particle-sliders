@@ -6,7 +6,7 @@ from particle_slider_merging.image_projections import install_branches, native_i
 from particle_slider_merging.union import open_union, read_manifest, write_union
 
 MODEL = "qwen-image"
-_BACKENDS = ("qwen", "qwen-anima-v2")
+_BACKENDS = ("qwen", "qwen-anima-v2", "qwen-anima-v2-image")
 _RAW = native_image_provider(MODEL, _BACKENDS, "qwen")
 
 

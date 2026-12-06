@@ -50,10 +50,12 @@ line-length = 110
 [project.entry-points."particle_sliders.image_backends"]
 qwen = "qwen_image_sliders.lifecycle:BACKEND"
 qwen-anima-v2 = "qwen_image_sliders.cycle28_lifecycle:BACKEND"
+qwen-anima-v2-image = "qwen_image_sliders.cycle28_field_lifecycle:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 qwen = "qwen_image_sliders.inference:INFERENCE_BACKEND"
 qwen-anima-v2 = "qwen_image_sliders.cycle28_lifecycle:INFERENCE"
+qwen-anima-v2-image = "qwen_image_sliders.cycle28_field_lifecycle:INFERENCE"
 
 [project.entry-points."particle_sliders.merge_backends"]
 qwen-image = "qwen_image_sliders.merge_provider:merge"
