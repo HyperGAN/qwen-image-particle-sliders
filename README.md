@@ -25,11 +25,9 @@ research result, not a migration or new qualification of the default cohort.
 **Built with Qwen.** A separate HyperGAN product for the official
 [`Qwen/Qwen-Image-2.1`](https://huggingface.co/Qwen/Qwen-Image-2.1) checkpoint,
 using `QwenImage21Pipeline` and the pinned shared
-[`particle-sliders-core`](https://github.com/HyperGAN/particle-sliders/tree/317e0c1c1a234db5d440ab3fad97f50b62e0a04b/packages/particle-sliders-core).
+[`particle-sliders-core`](https://github.com/HyperGAN/particle-sliders/tree/8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03/packages/particle-sliders-core).
 
-The training CLI uses the installed shared `ConditionalParticleGAN` game and the
-native `QwenImage21ResponseAdapter`. It trains the actual
-hooked routed maps and 128x4 particle bank on native spatial VAE velocity fields.
+The training CLI uses the shared `AnimaV2Game` and the native Qwen response adapter. It trains all Q/K/V/O branches and the shared 256×4 particle bank on spatial VAE velocity fields.
 Inference uses the same raw trained maps/particles and the native Qwen pipeline at strengths
 **0–1**; strength zero bypasses hooks exactly. There is no MSE training loop or
 copied GAN engine.
@@ -129,8 +127,7 @@ are not part of this loader.
 ## Training
 
 The example card trains warm light from three neutral/positive pairs plus two
-identical-prompt controls. Edit-bearing records set the fixed response scale; controls
-remain in training and cannot dilute that calibration. Customize
+identical-prompt controls. Anima V2 uses a fixed response scale of 1 and includes the identical-prompt controls in training. Customize
 [configs/warm-light.json](configs/warm-light.json), retaining at least two pairs.
 
 ```bash
@@ -146,10 +143,7 @@ CFG=1 with KV caching disabled. Native packing uses unpatched 64-channel latents
 model time is scheduler time/1000, and dynamic timestep shifting follows the pinned
 scheduler. Teachers are captured on CPU with at most 128 retained records. The shared game
 uses native `[1,C,1,H,W]` response fields and balanced row sampling; its batch must
-be at least two. Fresh training defaults to ParticleGAN’s stock Unified v17. Use `--preset bispf` or `--preset bispf_optimized` to select another supported recipe.
-`--g-lr` overrides the recipe base learning rate, including derived critic/prior rates.
-An optional HNDL 0.8.2 critic uses the shared source-defined raw-logit builder:
-install `.[hndl]` and choose `--critic hndl`. It is a separate checkpoint architecture.
+be at least two. Fresh training uses ParticleGAN’s stock unified_v17 with the paired-form critic. `--g-lr` overrides the recipe base learning rate, including derived critic/prior rates. The historical `--profile legacy` in its pinned environment also supported `bispf`, `bispf_optimized` and an optional HNDL critic.
 See [FORMULATION.md](FORMULATION.md) for the native response and shared game contract.
 
 `train.jsonl` can be tailed. `adapter.safetensors` and its JSON sidecar contain the
@@ -182,8 +176,7 @@ Use the same resume command if the run reached its full budget and release of
 `adapter.safetensors`, `adapter.json`, or `run.json` was interrupted. The CLI verifies
 the saved FULL, recipe, and log, then finishes RAW publication at the saved step.
 
-CPU tests compare every checkpoint field and raw export for uninterrupted versus
-resumed updates under both PG presets. This does not establish equivalence across
+Anima V2 CPU tests compare the uninterrupted and resumed RAW tensors. Historical checks cover both PG presets from the earlier cohort. This does not establish equivalence across
 hardware or runtime changes. Resume uses `weights_only=True`; inference uses
 safetensors. The former CUDA proof is retained as historical evidence only.
 

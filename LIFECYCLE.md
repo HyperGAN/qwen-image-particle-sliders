@@ -4,11 +4,8 @@ Current and new runs disable EMA explicitly with `ema_decay=None` and use RAW
 for training evaluation, export and inference. Do not create EMA comparisons.
 Historical EMA artifacts and their recorded tests keep their original loaders.
 
-The canonical package uses core 0.15.2 and ParticleGAN 0.11.1. The
-[earlier lifecycle evidence](https://github.com/HyperGAN/qwen-image-particle-sliders/blob/7ea24d2072324bb707e0f7ceb6e5f30d048dff19/LIFECYCLE.md) belongs to its original source
-cohort. Use the original checkout to reproduce its artifacts.
+Fresh sessions select `qwen-anima-v2` with the pinned shared core and ParticleGAN 0.16.2. This backend trains Q/K/V/O on native spatial velocity fields with the paired-form critic. The earlier `qwen` name remains bound to its historical dependency set. Open historical artifacts with their recorded source revisions.
 
-This derivative registers backend `qwen` for `particle_sliders.lifecycle`.
 The core owns preparation dispatch, updates, checkpoints, export,
 evaluation and cleanup. The product factory owns native loading/conditioning,
 geometry and sampler differences. This is a new source cohort; keep original
@@ -18,7 +15,7 @@ the core owns the exact released GAN dependency.
 
 ```python
 from particle_sliders.lifecycle import SessionConfig, open_session
-config = SessionConfig('qwen', 'new-qwen-engine-cpu-v1', dummy=True, steps=4,
+config = SessionConfig('qwen-anima-v2', 'qwen-anima-v2-cpu', dummy=True, steps=4,
     height=32, width=32, trajectory_steps=4, records_per_pair=2, ema_decay=None,
     rows=[dict(neutral='a red cup', positive='a shiny red cup'),
           dict(neutral='a blue bowl', positive='a shiny blue bowl')])
