@@ -94,6 +94,7 @@ def test_public_candidate_rejects_unlocked_recursive_data(monkeypatch):
 
 
 def test_candidate_metadata_transformation_survives_canonical_version_bump(tmp_path, monkeypatch):
+    import json
     import tomllib
 
     root = Path(__file__).resolve().parents[1]
@@ -115,8 +116,10 @@ def test_candidate_metadata_transformation_survives_canonical_version_bump(tmp_p
     destination = tmp_path / "candidate"
     receipt = builder.stage(root, destination, public_core=True)
     metadata = tomllib.loads(receipt["pyproject"])["project"]
+    profile = json.loads((root / "src/qwen_image_sliders/hypergan-hndl.lock.json").read_text())
     assert metadata["name"] == "qwen-image-particle-sliders-modern-candidate"
     assert metadata["version"] == "0.3.0a3"
+    assert "particlegan==" + profile["particlegan_version"] in metadata["dependencies"]
     assert "qwen-slider-train" not in metadata["scripts"]
     assert '__version__ = "0.3.0a3"' in (destination / "src/qwen_image_sliders/__init__.py").read_text()
     for name in ("contracts.py", "runtime.py"):

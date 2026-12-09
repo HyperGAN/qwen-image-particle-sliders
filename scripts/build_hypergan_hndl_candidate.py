@@ -113,9 +113,9 @@ def stage(root, destination, core_wheel=None, *, public_core=False):
         shutil.copyfile(root / name, destination / name)
     source = (root / "pyproject.toml").read_text()
     document = tomllib.loads(source)
-    (original,) = [
-        value for value in document["project"]["dependencies"] if value.startswith("particle-sliders-core ")
-    ]
+    dependencies = document["project"]["dependencies"]
+    (original,) = [value for value in dependencies if value.startswith("particle-sliders-core ")]
+    (current_gan,) = [value for value in dependencies if value.startswith("particlegan==")]
     changes = {
         original: (
             "particle-sliders-core @ "
@@ -124,6 +124,7 @@ def stage(root, destination, core_wheel=None, *, public_core=False):
             + '",\n  "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@'
             + profile["hypergan_commit"]
         ),
+        current_gan: "particlegan==" + profile["particlegan_version"],
         'name = "qwen-image-particle-sliders"': 'name = "qwen-image-particle-sliders-modern-candidate"',
         'version = "' + document["project"]["version"] + '"': 'version = "'
         + profile["product_version"]

@@ -20,7 +20,7 @@ def test_default_cli_full_resume_and_native_raw(tmp_path):
     signature = packet["game"]["config"]
     assert (meta["profile"], signature["pg_version"], signature["sigma"], signature["response_scale"]) == (
         "anima-2b-v2",
-        "0.16.2",
+        "0.17.0",
         0.15,
         1.0,
     )
@@ -230,3 +230,29 @@ def test_pre_field_cycle28_cli_full_and_raw_keep_original_reader(tmp_path):
         ]
     )
     assert torch.isfinite(torch.load(tmp_path / "archive.pt", weights_only=True)["latents"]).all()
+
+
+def test_current_paired_raw_loads_through_installed_cli(tmp_path):
+    from particle_sliders.lifecycle import SessionConfig, backend
+
+    from qwen_image_sliders import cycle28
+    from qwen_image_sliders.checkpoint import save_adapter
+    from qwen_image_sliders.teachers import load_prompts
+
+    config = SessionConfig(
+        "qwen-anima-v2-image", "qwen-load", dummy=True, steps=2, seed=17, rows=load_prompts(None)[:2]
+    )
+    path = tmp_path / "adapter.safetensors"
+    with backend(config.backend).open(config) as session:
+        game = session.game
+        assert game.signature["pg_version"] == "0.17.0"
+        assert game.recipe.effective_critic_formulation == "unified_v17"
+        bank = game.backend.adapter
+        save_adapter(path, bank.state_dict(), game.prior.z, cycle28.metadata(game.backend.runtime, bank))
+    output = tmp_path / "latents.pt"
+    merge_infer.main(
+        ["--dummy", "--adapter", str(path), "--prompt", "blue bowl", "--out", str(output), "--steps", "2"]
+    )
+    assert read_metadata(path)["shared_api"]["particlegan_version"] == "0.17.0"
+    latents = torch.load(output, weights_only=True)["latents"]
+    assert latents.numel() > 0 and torch.isfinite(latents).all()
