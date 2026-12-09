@@ -14,8 +14,8 @@ dependencies = [
   "torch>=2.13,<3", "torchvision>=0.28,<1", "numpy>=1.26", "pillow>=13.0.0", "safetensors>=0.8,<1",
   "transformers==5.17.0", "accelerate>=1,<2", "huggingface-hub>=1.32,<2",
   "diffusers @ git+https://github.com/huggingface/diffusers.git@1d5d056ecff3a8c1d887a7dd1aa66ca4a0323458",
-  "particlegan==0.16.2",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03#subdirectory=packages/particle-sliders-core",
+  "particlegan==0.17.0",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@123a1c9f7d37f85d3098b4735a225f8c3a0e6a26#subdirectory=packages/particle-sliders-core",
 ]
 
 [project.optional-dependencies]

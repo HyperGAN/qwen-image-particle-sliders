@@ -27,8 +27,8 @@ PROJECTIONS = ("to_q", "to_k", "to_v", "to_out.0")
 def require_profile():
     from particle_sliders import anima_v2
 
-    if version("particlegan") != "0.16.2" or anima_v2.PROFILE != PROFILE:
-        raise RuntimeError("Qwen cycle28 requires the pinned Anima V2 core and ParticleGAN 0.16.2")
+    if version("particlegan") not in ("0.16.2", "0.17.0") or anima_v2.PROFILE != PROFILE:
+        raise RuntimeError("Qwen cycle28 requires the pinned Anima V2 core and ParticleGAN 0.16.2 or 0.17.0")
     return anima_v2
 
 
