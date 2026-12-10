@@ -33,6 +33,16 @@ jobs:
           python -m pytest -q tests/test_cycle28.py tests/test_stable_packaging.py
           qwen-slider-train --dummy --steps 4 --gradient-checkpointing --outdir outputs/ci
           qwen-slider-infer --dummy --adapter outputs/ci/adapter.safetensors --prompt 'A ceramic cup.' --out outputs/ci/latents.pt
+      - name: Reload an anima-2b-v2 RAW written by main e1f889a and match its samples
+        run: |
+          dec9="$RUNNER_TEMP/dec9"
+          python -m venv "$dec9"
+          "$dec9/bin/pip" install 'torch==2.14.1' 'torchvision==0.29.1' --index-url https://download.pytorch.org/whl/cpu
+          "$dec9/bin/pip" install 'qwen-image-particle-sliders @ git+https://github.com/HyperGAN/qwen-image-particle-sliders.git@e1f889a8d98bfedc89a87cb537edab8c6e1bcea3'
+          "$dec9/bin/qwen-slider-train" --dummy --profile anima-2b-v2 --steps 2 --outdir "$dec9/raw"
+          "$dec9/bin/qwen-slider-infer" --dummy --adapter "$dec9/raw/adapter.safetensors" --prompt 'A ceramic cup.' --out "$dec9/dec9.pt"
+          qwen-slider-infer --dummy --adapter "$dec9/raw/adapter.safetensors" --prompt 'A ceramic cup.' --out "$dec9/head.pt"
+          python -c "import sys, torch; a, b = (torch.load(p)['latents'] for p in sys.argv[1:]); assert torch.equal(a, b)" "$dec9/dec9.pt" "$dec9/head.pt"
       - name: Build distributable with licenses
         run: python -m build
       - name: Verify installed wheel outside source checkout

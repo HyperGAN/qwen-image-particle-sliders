@@ -8,6 +8,7 @@ import torch
 from . import cycle28
 from .checkpoint import load_adapter, read_metadata
 from .contracts import validate_shape, validate_strength
+from .cycle28_archive import expected_for
 
 
 def infer(
@@ -24,7 +25,7 @@ def infer(
     bank = cycle28.Bank(runtime.model, profile).to(runtime.device)
     particles = torch.empty(bank.particle_shape, device=runtime.device)
     try:
-        load_adapter(adapter, bank, particles, cycle28.metadata(runtime, bank))
+        load_adapter(adapter, bank, particles, expected_for(cycle28.metadata(runtime, bank), meta))
         encoding = runtime.encode(prompt)
         with bank.active(particles, strength), torch.no_grad():
             return runtime.sample(

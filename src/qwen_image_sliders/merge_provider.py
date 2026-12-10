@@ -133,6 +133,7 @@ class StableSession:
         from .adapters import AdapterBank
         from .checkpoint import load_adapter, metadata, read_metadata
         from .contracts import formulation, formulation_record
+        from .cycle28_archive import expected_for
 
         self.stack = ExitStack()
         try:
@@ -181,7 +182,9 @@ class StableSession:
             states = []
             for path, _ in leaves:
                 expected_i = expected
-                if not modern:
+                if modern:
+                    expected_i = expected_for(expected, read_metadata(path))
+                else:
                     declared_i = read_metadata(path)["formulation"]["declared"]
                     expected_i = dict(expected, formulation=formulation_record(stamp, declared_i))
                 load_adapter(path, self.bank, self.particles, expected_i)
