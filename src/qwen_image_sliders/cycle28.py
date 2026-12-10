@@ -75,9 +75,10 @@ def engine(profile=PROFILE):
 
 def make_critic(profile, channels, device):
     """The profile's paired critic over native BC... fields (channel axis 1)."""
-    winner = require_profile(profile)
-    cls = winner.JointComparatorCritic if profile == JOINT2_PROFILE else winner.PairedFormCritic
-    return cls(channels, channel_axis=1).to(device)
+    from particle_sliders.paired_profiles import paired_profile
+
+    require_profile(profile)
+    return paired_profile(profile).critic(channels, channel_axis=1).to(device)
 
 
 class Runtime(LegacyRuntime):
@@ -232,8 +233,24 @@ def metadata(runtime, bank):
     }
 
 
-def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True, profile=CYCLE28_PROFILE):
-    """The original five-dimensional route; archived cycle28 FULL resume only by default."""
+def build_game(
+    runtime,
+    records,
+    *,
+    seed,
+    steps,
+    batch,
+    rates,
+    fresh=True,
+    profile=CYCLE28_PROFILE,
+    response=NativeResponse,
+):
+    """The paired game on native Qwen responses; archived cycle28 FULL resume only by default.
+
+    ``cycle28_field.build_game`` is this game on the BCHW ``ImageResponse`` with the joint2 default.
+    """
+    from particle_sliders.paired_profiles import paired_conditions
+
     from .teachers import checked_edit_rms
     from .train import response_rows
 
@@ -250,11 +267,10 @@ def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True, profi
     bank = Bank(runtime.model, profile).to(runtime.device)
     try:
         particles = winner.shared_particles(device=runtime.device)
-        adapter = NativeResponse(runtime, bank, particles)
+        adapter = response(runtime, bank, particles)
         prepared = [adapter.prepare(row) for row in response_rows(runtime, records)]
-        target = torch.cat([row.target for row in prepared])
-        neutral = torch.cat([row.neutral for row in prepared])
-        critic = make_critic(profile, target.shape[1], runtime.device)
+        critic = make_critic(profile, prepared[0].target.shape[1], runtime.device)
+        initialization = None
         if fresh:
             owner = nn.Module()
             owner.add_module("adapter", bank)
@@ -267,23 +283,16 @@ def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True, profi
                 source_identity=runtime.base_identity,
                 particles=particles,
             )
-        else:
-            initialization = None
         game = game_class(
             adapter,
             prepared,
             critic,
-            conditions=winner.pair_condition(target, neutral),
+            conditions=paired_conditions(prepared),
             particles=particles,
-            response_domain="continuous_field",
-            response_scale=winner.RESPONSE_SCALE,
-            sigma=winner.SIGMA,
-            preset=winner.PRESET,
             total_steps=steps,
             batch_size=batch,
             seed=seed,
             recipe_overrides=rates,
-            sampling="balanced",
         )
         game.fresh_initialization = initialization
         # No rows, controls included, contribute to the fixed response scale.
