@@ -113,7 +113,7 @@ def main(argv=None):
     routing = argparse.ArgumentParser(add_help=False)
     routing.add_argument("--outdir", type=Path, default=Path("outputs/warm-light"))
     routing.add_argument("--resume", type=Path)
-    routing.add_argument("--profile", choices=("legacy", "anima-2b-v2"))
+    routing.add_argument("--profile", choices=("legacy", "anima-2b-v2", "particle-joint2-r16-v1"))
     args, _ = routing.parse_known_args(argv)
     profile = args.profile
     if args.resume and args.resume.is_file():

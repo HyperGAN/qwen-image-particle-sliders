@@ -19,7 +19,7 @@ def main(argv=None):
     from .checkpoint import read_metadata
 
     try:
-        v2 = read_metadata(candidate).get("profile") == "anima-2b-v2"
+        v2 = read_metadata(candidate).get("profile") in ("anima-2b-v2", "particle-joint2-r16-v1")
     except (ValueError, SafetensorError):
         v2 = False
     if v2:

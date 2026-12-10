@@ -33,10 +33,15 @@ def _identity(path, model):
 
         return raw_identity(path, _BACKENDS)
     meta = read_metadata(path)
-    modern = meta.get("profile") == "anima-2b-v2"
+    modern = meta.get("profile") in ("anima-2b-v2", "particle-joint2-r16-v1")
     if modern:
         from . import cycle28
-    protocol = cycle28.PROTOCOL if modern else PROTOCOL
+
+        if meta["profile"] == cycle28.JOINT2_PROFILE:
+            # Every joint2 branch routes through its own slider's shared mixing net;
+            # the shared branch installer copies per-branch state only.
+            raise ValueError("Merging joint2 shared-net Qwen adapters is not supported yet")
+    protocol = cycle28.PROTOCOLS[meta["profile"]] if modern else PROTOCOL
     if meta["protocol"] != protocol or meta.get("attribution") != "Built with Qwen":
         raise ValueError("Expected a native Qwen-Image 2.1 adapter")
     state = load_file(str(path))
@@ -46,7 +51,7 @@ def _identity(path, model):
         raise ValueError("Invalid Qwen projection width or targets")
     width = first.shape[1]
     if modern:
-        winner = cycle28.require_profile()
+        winner = cycle28.require_profile(cycle28.CYCLE28_PROFILE)
         names = [
             f"transformer_blocks.{i}.attn.{part}"
             for i in range(len(targets) // 4)
@@ -133,7 +138,7 @@ class StableSession:
         try:
             leaves = self.stack.enter_context(open_union(artifact, model=MODEL))
             meta = read_metadata(leaves[0][0])
-            modern = meta.get("profile") == "anima-2b-v2"
+            modern = meta.get("profile") == "anima-2b-v2"  # joint2 unions are refused at merge time
             if modern:
                 from . import cycle28
             if runtime is None:
@@ -157,7 +162,7 @@ class StableSession:
                     )
             self.runtime = runtime
             if modern:
-                self.bank = cycle28.Bank(runtime.model).to(runtime.device)
+                self.bank = cycle28.Bank(runtime.model, cycle28.CYCLE28_PROFILE).to(runtime.device)
             else:
                 stamp, declared = formulation(declared=meta["formulation"]["declared"])
                 self.bank = AdapterBank(runtime.model, stamp).to(runtime.device)
