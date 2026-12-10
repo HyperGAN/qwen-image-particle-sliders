@@ -102,7 +102,9 @@ def prepare_inference(options, spec, *, profile=PROFILE):
         particles = cycle28.require_profile(profile).shared_particles(device=runtime.device)
         native = cycle28_field.ImageResponse(runtime, bank, particles)
         identity = native_identity(
-            native, model_identity=inference._model_identity(runtime), protocol=cycle28.PROTOCOLS[profile]["id"]
+            native,
+            model_identity=inference._model_identity(runtime),
+            protocol=cycle28.PROTOCOLS[profile]["id"],
         )
         size = 32 if dummy else 512
         return InferenceBinding(

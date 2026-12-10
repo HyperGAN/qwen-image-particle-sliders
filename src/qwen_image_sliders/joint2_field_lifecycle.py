@@ -16,7 +16,12 @@ validate = partial(_validate, profile=PROFILE)
 
 def prepare(options, *, runtime=None, admission=None, fresh=True):
     return cycle28_field_lifecycle.prepare(
-        options, runtime=runtime, admission=admission, fresh=fresh, profile=PROFILE, inference_backend=INFERENCE
+        options,
+        runtime=runtime,
+        admission=admission,
+        fresh=fresh,
+        profile=PROFILE,
+        inference_backend=INFERENCE,
     )
 
 

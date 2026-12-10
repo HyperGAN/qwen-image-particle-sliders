@@ -55,7 +55,9 @@ def require_profile(profile=PROFILE):
     else:
         raise ValueError(f"Unknown Qwen paired profile {profile!r}")
     if version("particlegan") not in releases or module.PROFILE != profile:
-        raise RuntimeError(f"Qwen {profile} requires its pinned core profile and ParticleGAN {' or '.join(releases)}")
+        raise RuntimeError(
+            f"Qwen {profile} requires its pinned core profile and ParticleGAN {' or '.join(releases)}"
+        )
     return module
 
 
