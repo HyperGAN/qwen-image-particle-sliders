@@ -289,3 +289,31 @@ def test_current_paired_raw_loads_through_installed_cli(tmp_path, backend_name):
     assert read_metadata(path)["shared_api"]["particlegan_version"] == "0.17.0"
     latents = torch.load(output, weights_only=True)["latents"]
     assert latents.numel() > 0 and torch.isfinite(latents).all()
+
+
+def test_archived_cycle28_identity_accepts_only_the_recorded_drift():
+    import copy
+
+    from qwen_image_sliders import cycle28
+    from qwen_image_sliders.cycle28_archive import ARCHIVED, expected_for
+
+    current = {
+        "profile": cycle28.CYCLE28_PROFILE,
+        "shared_api": {"package_version": "0.17.0", "particlegan_version": "0.17.0", "sources": {}},
+        "product_sources": {"cycle28.py": "current"},
+    }
+    current["shared_api"]["sources"]["particle_sliders.reference"] = "current"
+    stored = copy.deepcopy(current)
+    for (*parents, leaf), value in ARCHIVED[0].items():
+        node = stored
+        for key in parents:
+            node = node[key]
+        node[leaf] = value
+    assert expected_for(current, stored) == stored
+    other = copy.deepcopy(stored)
+    other["shared_api"]["particlegan_version"] = "0.16.2"
+    assert expected_for(current, other) is current
+    joint2 = dict(stored, profile=cycle28.JOINT2_PROFILE)
+    assert expected_for(dict(current, profile=cycle28.JOINT2_PROFILE), joint2)["product_sources"] == {
+        "cycle28.py": "current"
+    }
