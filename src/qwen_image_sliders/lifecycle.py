@@ -4,8 +4,8 @@ import re
 from contextlib import contextmanager
 from copy import deepcopy
 
+from particle_sliders.engine import DEFAULT_PRESET as DEFAULT_RECIPE
 from particle_sliders.lifecycle import Backend, Binding, Capabilities, native_cleanup
-from particlegan.recipes import DEFAULT_RECIPE
 
 from .contracts import TRAINING_PRESETS
 

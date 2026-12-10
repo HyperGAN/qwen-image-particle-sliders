@@ -26,10 +26,10 @@ def main():
     args = parser.parse_args()
     core = metadata.distribution("particle-sliders-core")
     direct = json.loads(core.read_text("direct_url.json") or "{}")
-    if core.version != "0.16.0" or direct.get("vcs_info", {}).get("commit_id") != args.core_commit:
-        raise ValueError("install the exact reviewed public VCS core0.16.0 commit first")
-    if metadata.version("particlegan") != "0.16.0":
-        raise ValueError("install released ParticleGAN0.16.0 first")
+    if core.version != "0.17.0" or direct.get("vcs_info", {}).get("commit_id") != args.core_commit:
+        raise ValueError("install the exact reviewed public VCS core0.17.0 commit first")
+    if metadata.version("particlegan") != "0.17.0":
+        raise ValueError("install released ParticleGAN0.17.0 first")
     root = Path(__file__).resolve().parents[1]
     document = json.loads((root / "backend.lock.json").read_text())
     for key in ("wheel_sha256", "sdist_sha256", "canonical_receipt_sha256"):
@@ -42,7 +42,7 @@ def main():
         qualification="canonical native engine source cohort; CPU fixture qualification only",
     )
     release = json.loads(Path(core.locate_file("particle_sliders/engine_release.json")).read_text())
-    document["diffusers"]["qualification"] = "Installed CPU qualification on ParticleGAN 0.16.0"
+    document["diffusers"]["qualification"] = "Installed CPU qualification on ParticleGAN 0.17.0"
     document["particlegan"].update(
         commit=release["source_commit"],
         version=release["version"],

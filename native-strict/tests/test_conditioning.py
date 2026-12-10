@@ -9,6 +9,8 @@ SNAPSHOT = Path('/mnt/nvme/ai/caches/huggingface/main/hub/models--Qwen--Qwen-Ima
 
 @pytest.fixture
 def tiny(tmp_path):
+    if not SNAPSHOT.is_dir():
+        pytest.skip('needs the local Qwen-Image-2.1 processor/scheduler snapshot under /mnt/nvme (GPU box)')
     from transformers import Qwen3VLConfig, Qwen3VLForConditionalGeneration, AutoProcessor
     from diffusers import FlowMatchEulerDiscreteScheduler
     config = Qwen3VLConfig(text_config=dict(vocab_size=151936, hidden_size=16, intermediate_size=32,

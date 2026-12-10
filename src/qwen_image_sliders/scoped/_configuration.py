@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from particlegan.recipes import DEFAULT_RECIPE
+from particle_sliders.engine import DEFAULT_PRESET as DEFAULT_RECIPE
 
 from qwen_image_sliders.contracts import formulation
 from qwen_image_sliders.learning_rates import resolve_alias

@@ -13,13 +13,20 @@ from .cycle28 import CYCLE28_PROFILE
 
 ARCHIVED = (
     # main e1f889a (Dec 9). Since then the joint2 port added a profile to cycle28.py and
-    # reference.py and bumped core to 0.17.0; the anima-2b-v2 bank and game are unchanged.
+    # reference.py and bumped core to 0.17.0, and train.py changed as noted below; the
+    # anima-2b-v2 bank and game are unchanged.
     {
         ("shared_api", "package_version"): "0.16.0",
         ("shared_api", "sources", "particle_sliders.reference"): (
             "2a091603c531c9a13066aad7ca9754f5412e68babb112d35c0686fa4b06780a5"
         ),
         ("product_sources", "cycle28.py"): "9ee33c92f88d0b230ea5bf7d44ffdc17e9c0067482482b662eef19e1a6f40ac1",
+        ("product_sources", "train.py"): "65fb179f21b9c38214ff3886f7db0a094b0f852bd96fc2d1f2fdc8145aede369",
+    },
+    # main f6624c0 (Dec 10). Since then train.py takes its default preset from the core
+    # (unified_v17) instead of ParticleGAN 0.17.0's unified_v19; the cycle28 path is unchanged.
+    {
+        ("product_sources", "train.py"): "65fb179f21b9c38214ff3886f7db0a094b0f852bd96fc2d1f2fdc8145aede369",
     },
 )
 

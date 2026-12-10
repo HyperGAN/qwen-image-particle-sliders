@@ -5,8 +5,8 @@ import json
 import math
 from importlib.resources import files
 
-from particle_sliders import winning_formulation
-from particlegan.recipes import DEFAULT_RECIPE
+from particle_sliders import gmix_formulation
+from particle_sliders.engine import DEFAULT_PRESET as DEFAULT_RECIPE
 
 TRAINING_PRESETS = (DEFAULT_RECIPE, "bispf", "bispf_optimized")
 FORMAT = "qwen-image21-routed-particle-engine-v2"
@@ -51,7 +51,9 @@ def formulation(*, batch=1, g_lr=None, lr=None, declared=None):
 
     g_lr = resolve_alias(lr=lr, g_lr=g_lr).get("lr")
     require_current_core()
-    stamp = winning_formulation()
+    # The routed-particle-engine-v2 format is the gmix architecture with its raw overlay.
+    # Core 0.17.0's winning_formulation() is joint2; gmix_formulation() is that stamp.
+    stamp = gmix_formulation()
     config = stamp.as_dict()
     if declared is not None:
         # Recover tuple fields serialized in JSON; require() rejects all other drift.

@@ -1,0 +1,74 @@
+name: CPU native integration
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install CPU runtime and exact source dependencies
+        run: |
+          python -m pip install 'torch==2.14.1' 'torchvision==0.29.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[dev,merge]'
+      - name: Test actual tiny native API and unit contracts
+        run: |
+          python -m ruff check src tests scripts
+          python -m ruff format --check src tests scripts
+          python -m pytest -q tests/test_cycle28.py tests/test_stable_packaging.py
+          qwen-slider-train --dummy --steps 4 --gradient-checkpointing --outdir outputs/ci
+          qwen-slider-infer --dummy --adapter outputs/ci/adapter.safetensors --prompt 'A ceramic cup.' --out outputs/ci/latents.pt
+      - name: Reload an anima-2b-v2 RAW written by main e1f889a and match its samples
+        run: |
+          dec9="$RUNNER_TEMP/dec9"
+          python -m venv "$dec9"
+          "$dec9/bin/pip" install 'torch==2.14.1' 'torchvision==0.29.1' --index-url https://download.pytorch.org/whl/cpu
+          "$dec9/bin/pip" install 'qwen-image-particle-sliders @ git+https://github.com/HyperGAN/qwen-image-particle-sliders.git@e1f889a8d98bfedc89a87cb537edab8c6e1bcea3'
+          "$dec9/bin/qwen-slider-train" --dummy --profile anima-2b-v2 --steps 2 --outdir "$dec9/raw"
+          "$dec9/bin/qwen-slider-infer" --dummy --adapter "$dec9/raw/adapter.safetensors" --prompt 'A ceramic cup.' --out "$dec9/dec9.pt"
+          qwen-slider-infer --dummy --adapter "$dec9/raw/adapter.safetensors" --prompt 'A ceramic cup.' --out "$dec9/head.pt"
+          python -c "import sys, torch; a, b = (torch.load(p)['latents'] for p in sys.argv[1:]); assert torch.equal(a, b)" "$dec9/dec9.pt" "$dec9/head.pt"
+      - name: Build distributable with licenses
+        run: python -m build
+      - name: Verify installed wheel outside source checkout
+        run: |
+          python -m pip uninstall -y qwen-image-particle-sliders
+          python -m pip install --no-deps dist/*.whl
+          cd /tmp
+          qwen-slider-train --help
+          qwen-slider-infer --help
+          qwen-slider-preflight
+          qwen-slider-train --dummy --steps 2 --outdir /tmp/qwen-wheel-smoke
+      - name: Run the suite and resume proof against the installed wheel on the pinned core 0.17.0 cohort
+        run: |
+          python -m pytest -q --ignore=tests/test_cycle28.py --ignore=tests/test_cached_scoped.py
+          python scripts/check_cuda_resume.py --dummy --outdir outputs/resume-ci
+          cp "$GITHUB_WORKSPACE/tests/test_scheduled_inference.py" "$RUNNER_TEMP/test_qwen_schedule_installed.py"
+          python -I -m pytest -q "$RUNNER_TEMP/test_qwen_schedule_installed.py"
+      - name: Test FOUR opt-in cases against the genuine installed wheel
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          python -I -B scripts/check_cached_scoped_installed.py --fixture "$GITHUB_WORKSPACE/tests/test_cached_scoped.py" --work "$RUNNER_TEMP/qwen-scoped-installed"
+      - name: Retain installed-wheel opt-in software results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-scoped-installed-software-${{ matrix.python }}
+          path: ${{ runner.temp }}/qwen-scoped-installed/reports
+          if-no-files-found: ignore

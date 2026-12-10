@@ -69,7 +69,7 @@ def test_exact_cpu_resume_and_raw_inference(tmp_path, preset):
     assert meta["formulation"]["architecture_id"] == "gmix"
     assert meta["protocol"]["engine"] == "particle_sliders.engine.ConditionalParticleGAN"
     assert packet["run_config"]["preset"] == preset
-    assert meta["shared_api"]["particlegan_version"] == "0.16.0"
+    assert meta["shared_api"]["particlegan_version"] == "0.17.0"
     kwargs = {"seed": 42, "height": 32, "width": 32, "steps": 4, "output_type": "latent"}
     runtime = TinyRuntime()
     vanilla = runtime.sample(runtime.encode("A cup."), **kwargs)

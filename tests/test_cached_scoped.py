@@ -27,6 +27,21 @@ from qwen_image_sliders.scoped.util import Checkpoint, equal, file_pin
 from qwen_image_sliders.tiny import TinyRuntime
 
 
+def _imported_from_source_checkout():
+    import qwen_image_sliders
+
+    return Path(qwen_image_sliders.__file__).resolve().is_relative_to(Path(__file__).resolve().parents[1])
+
+
+# ownership.require() checks the scoped namespace against the installed wheel's RECORD,
+# which a source checkout (editable install) does not have. native-integration.yml builds
+# the wheel and runs these four cases against it with scripts/check_cached_scoped_installed.py.
+pytestmark = pytest.mark.skipif(
+    _imported_from_source_checkout(),
+    reason="needs the genuine installed wheel RECORD; run by check_cached_scoped_installed.py",
+)
+
+
 def runtime_fixture():
     with torch.random.fork_rng():
         return TinyRuntime(seed=9)
