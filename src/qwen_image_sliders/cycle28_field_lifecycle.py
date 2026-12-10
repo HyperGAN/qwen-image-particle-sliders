@@ -1,4 +1,8 @@
-"""Fresh BCHW lifecycle. Archived sessions retain their original source-bound factory."""
+"""BCHW lifecycle for the paired profiles. Archived sessions retain their original source-bound factory.
+
+``qwen-anima-v2-image`` replays archived cycle28 BCHW sessions; fresh jobs use
+``qwen-joint2-image`` (joint2_field_lifecycle), built from the same functions.
+"""
 
 from contextlib import ExitStack
 from functools import partial
@@ -11,6 +15,7 @@ from .cycle28_lifecycle import rates, runtime_for, validate
 from .teachers import paired_records
 
 BACKEND_NAME = "qwen-anima-v2-image"
+PROFILE = cycle28.CYCLE28_PROFILE
 
 
 def _renderer(runtime, network, *, height, width, steps, dummy):
@@ -23,8 +28,9 @@ def _renderer(runtime, network, *, height, width, steps, dummy):
     return partial(lifecycle._render_native, runtime, network, defaults)
 
 
-def prepare(options, *, runtime=None, admission=None, fresh=True):
-    validate(options)
+def prepare(options, *, runtime=None, admission=None, fresh=True, profile=PROFILE, inference_backend=None):
+    validate(options, profile=profile)
+    inference_backend = INFERENCE if inference_backend is None else inference_backend
     runtime = runtime if runtime is not None else runtime_for(options)
     lifecycle._validate_runtime(runtime, options)
     height, width = options.get("height", 32), options.get("width", 32)
@@ -54,6 +60,7 @@ def prepare(options, *, runtime=None, admission=None, fresh=True):
                 steps=options.get("steps", 4),
                 rates=rates(options),
                 fresh=fresh,
+                profile=profile,
             )
             resources.callback(game.backend.adapter.close)
         finally:
@@ -61,10 +68,10 @@ def prepare(options, *, runtime=None, admission=None, fresh=True):
         configuration = {"dummy": dummy, "base_precision": lifecycle._base_precision(options)}
         if dummy:
             configuration["fixture_seed"] = runtime.base_identity["fixture_seed"]
-        spec = INFERENCE.specification(
+        spec = inference_backend.specification(
             game.backend,
             model_identity=inference._model_identity(runtime),
-            protocol=cycle28.PROTOCOL["id"],
+            protocol=cycle28.PROTOCOLS[profile]["id"],
             configuration=configuration,
         )
 
@@ -82,7 +89,7 @@ def prepare(options, *, runtime=None, admission=None, fresh=True):
         )
 
 
-def prepare_inference(options, spec):
+def prepare_inference(options, spec, *, profile=PROFILE):
     inference.validate(options, spec)
     local = inference._options(options, spec)
     runtime = runtime_for(dict(local, seed=spec.configuration.get("fixture_seed", 7)))
@@ -90,12 +97,14 @@ def prepare_inference(options, spec):
     dummy = local["dummy"]
     with ExitStack() as resources:
         resources.callback(lifecycle._runtime_cleanup(runtime))
-        bank = cycle28.Bank(runtime.model).to(runtime.device)
+        bank = cycle28.Bank(runtime.model, profile).to(runtime.device)
         resources.callback(bank.close)
-        particles = cycle28.require_profile().shared_particles(device=runtime.device)
+        particles = cycle28.require_profile(profile).shared_particles(device=runtime.device)
         native = cycle28_field.ImageResponse(runtime, bank, particles)
         identity = native_identity(
-            native, model_identity=inference._model_identity(runtime), protocol=cycle28.PROTOCOL["id"]
+            native,
+            model_identity=inference._model_identity(runtime),
+            protocol=cycle28.PROTOCOLS[profile]["id"],
         )
         size = 32 if dummy else 512
         return InferenceBinding(

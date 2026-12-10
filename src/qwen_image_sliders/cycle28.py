@@ -1,4 +1,10 @@
-"""Anima V2 recipe on Qwen-Image 2.1's frozen native Q/K/V/O and spatial velocity."""
+"""Paired native recipes on Qwen-Image 2.1's frozen native Q/K/V/O and spatial velocity.
+
+Fresh training uses the joint2 winner (``particle-joint2-r16-v1``): shared-net
+rank-16 branches with one shared width-384 mixing net, the joint2 comparator
+critic and ``Joint2Game``. Archived ``anima-2b-v2`` (cycle28) RAW/FULL keep
+their own branch, critic and engine.
+"""
 
 from importlib.metadata import version
 from pathlib import Path
@@ -14,22 +20,64 @@ from .image_bindings import QwenImage21ResponseAdapter
 from .runtime import Runtime as LegacyRuntime
 from .runtime import preflight, require_resources, verify_snapshot
 
-PROFILE = "anima-2b-v2"
-PROTOCOL = dict(
+JOINT2_PROFILE = "particle-joint2-r16-v1"
+CYCLE28_PROFILE = "anima-2b-v2"
+PROFILE = JOINT2_PROFILE  # fresh default
+PROFILES = (JOINT2_PROFILE, CYCLE28_PROFILE)
+CYCLE28_PROTOCOL = dict(
     LEGACY_PROTOCOL,
     id="qwen-image21-cycle28-paired-form-v1",
     calibration="fixed response_scale=1",
     engine="particle_sliders.anima_v2_game.AnimaV2Game",
 )
+JOINT2_PROTOCOL = dict(
+    LEGACY_PROTOCOL,
+    id="qwen-image21-joint2-r16-v1",
+    calibration="fixed response_scale=1",
+    engine="particle_sliders.joint2_game.Joint2Game",
+)
+PROTOCOLS = {JOINT2_PROFILE: JOINT2_PROTOCOL, CYCLE28_PROFILE: CYCLE28_PROTOCOL}
+PROTOCOL = PROTOCOLS[PROFILE]
+CRITICS = {JOINT2_PROFILE: "joint2", CYCLE28_PROFILE: "paired-form"}
 PROJECTIONS = ("to_q", "to_k", "to_v", "to_out.0")
 
 
-def require_profile():
-    from particle_sliders import anima_v2
+def require_profile(profile=PROFILE):
+    """Return the core module of a paired profile: joint2 for fresh runs, anima_v2 for archived ones."""
+    if profile == JOINT2_PROFILE:
+        from particle_sliders import joint2 as module
 
-    if version("particlegan") not in ("0.16.2", "0.17.0") or anima_v2.PROFILE != PROFILE:
-        raise RuntimeError("Qwen cycle28 requires the pinned Anima V2 core and ParticleGAN 0.16.2 or 0.17.0")
-    return anima_v2
+        releases = (module.PG_VERSION,)
+    elif profile == CYCLE28_PROFILE:
+        from particle_sliders import anima_v2 as module
+
+        releases = ("0.16.2", "0.17.0")
+    else:
+        raise ValueError(f"Unknown Qwen paired profile {profile!r}")
+    if version("particlegan") not in releases or module.PROFILE != profile:
+        raise RuntimeError(
+            f"Qwen {profile} requires its pinned core profile and ParticleGAN {' or '.join(releases)}"
+        )
+    return module
+
+
+def engine(profile=PROFILE):
+    """The stock game class of a paired profile."""
+    if profile == JOINT2_PROFILE:
+        from particle_sliders.joint2_game import Joint2Game
+
+        return Joint2Game
+    from particle_sliders.anima_v2_game import AnimaV2Game
+
+    require_profile(profile)
+    return AnimaV2Game
+
+
+def make_critic(profile, channels, device):
+    """The profile's paired critic over native BC... fields (channel axis 1)."""
+    winner = require_profile(profile)
+    cls = winner.JointComparatorCritic if profile == JOINT2_PROFILE else winner.PairedFormCritic
+    return cls(channels, channel_axis=1).to(device)
 
 
 class Runtime(LegacyRuntime):
@@ -81,10 +129,10 @@ class Runtime(LegacyRuntime):
 
 
 class Bank(AdapterBank):
-    def __init__(self, model):
+    def __init__(self, model, profile=PROFILE):
         from diffusers import QwenImage21Transformer2DModel
 
-        winner = require_profile()
+        winner = require_profile(profile)
         if not isinstance(model, QwenImage21Transformer2DModel):
             raise TypeError("Expected a QwenImage21Transformer2DModel")
         nn.Module.__init__(self)
@@ -96,12 +144,23 @@ class Bank(AdapterBank):
         modules = dict(model.named_modules())
         if not self.names or any(not isinstance(modules.get(name), nn.Linear) for name in self.names):
             raise ValueError("Expected native Qwen-Image 2.1 Q/K/V/O projections in every block")
-        self.layers = nn.ModuleList(
-            [
-                winner.Cycle28Branch(modules[name].in_features, modules[name].out_features)
-                for name in self.names
-            ]
-        )
+        self.profile = profile
+        if profile == JOINT2_PROFILE:
+            # One shared width-384 mixing net, registered and saved once here.
+            self.net = winner.shared_net()
+            self.layers = nn.ModuleList(
+                [
+                    winner.SharedNetBranch(modules[name].in_features, modules[name].out_features, self.net)
+                    for name in self.names
+                ]
+            )
+        else:
+            self.layers = nn.ModuleList(
+                [
+                    winner.Cycle28Branch(modules[name].in_features, modules[name].out_features)
+                    for name in self.names
+                ]
+            )
         self.strength = 0.0
         self.particle_shape = (winner.PARTICLES, winner.PARTICLE_DIM)
         object.__setattr__(self, "_particles", None)
@@ -124,24 +183,30 @@ class NativeResponse(QwenImage21ResponseAdapter):
     def metadata(self):
         result = super().metadata()
         result["conditioning_features"] = "matched absolute target and neutral native fields"
-        result["profile"] = PROFILE
+        result["profile"] = self.slider.profile
         return result
 
 
 def metadata(runtime, bank):
-    from particle_sliders import anima_v2, anima_v2_game, initialization
+    from particle_sliders import initialization
 
+    if bank.profile == JOINT2_PROFILE:
+        from particle_sliders import joint2 as profile_module
+        from particle_sliders import joint2_game as game_module
+    else:
+        from particle_sliders import anima_v2 as profile_module
+        from particle_sliders import anima_v2_game as game_module
     package = Path(__file__).parent
 
     def native(cfg):
         return {k: v for k, v in cfg.items() if not k.startswith("_")}
 
     api = shared_api_identity()
-    for module in (anima_v2, anima_v2_game, initialization):
+    for module in (profile_module, game_module, initialization):
         api["sources"][module.__name__] = file_digest(module.__file__)
     return {
         "format": FORMAT,
-        "profile": PROFILE,
+        "profile": bank.profile,
         "base": runtime.base_identity,
         "targets": bank.names,
         "model_config_sha256": digest(native(runtime.model.config)),
@@ -159,21 +224,21 @@ def metadata(runtime, bank):
             )
         },
         "diffusers_commit": lock()["diffusers"]["commit"],
-        "formulation": anima_v2.geometry(),
-        "protocol": PROTOCOL,
+        "formulation": profile_module.geometry(),
+        "protocol": PROTOCOLS[bank.profile],
         "validation_kind": runtime.validation_kind,
         "quality_validated": False,
         "attribution": "Built with Qwen",
     }
 
 
-def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True):
-    from particle_sliders.anima_v2_game import AnimaV2Game
-
+def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True, profile=CYCLE28_PROFILE):
+    """The original five-dimensional route; archived cycle28 FULL resume only by default."""
     from .teachers import checked_edit_rms
     from .train import response_rows
 
-    winner = require_profile()
+    winner = require_profile(profile)
+    game_class = engine(profile)
     torch.manual_seed(seed)
     signal = [
         checked_edit_rms(row["target"], row["neutral"], row["control"])
@@ -182,14 +247,14 @@ def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True):
     ]
     if sum(rms > 1e-8 for rms in signal) < 2:
         raise ValueError("Qwen training requires two nondegenerate noncontrol edits")
-    bank = Bank(runtime.model).to(runtime.device)
+    bank = Bank(runtime.model, profile).to(runtime.device)
     try:
         particles = winner.shared_particles(device=runtime.device)
         adapter = NativeResponse(runtime, bank, particles)
         prepared = [adapter.prepare(row) for row in response_rows(runtime, records)]
         target = torch.cat([row.target for row in prepared])
         neutral = torch.cat([row.neutral for row in prepared])
-        critic = winner.PairedFormCritic(target.shape[1], channel_axis=1).to(runtime.device)
+        critic = make_critic(profile, target.shape[1], runtime.device)
         if fresh:
             owner = nn.Module()
             owner.add_module("adapter", bank)
@@ -198,13 +263,13 @@ def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True):
                 owner,
                 critic,
                 seed=seed,
-                cohort_id=PROFILE,
+                cohort_id=profile,
                 source_identity=runtime.base_identity,
                 particles=particles,
             )
         else:
             initialization = None
-        game = AnimaV2Game(
+        game = game_class(
             adapter,
             prepared,
             critic,

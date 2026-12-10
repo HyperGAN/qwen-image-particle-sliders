@@ -1,4 +1,4 @@
-"""Reload a cycle28 RAW export and sample with the native QwenImage21Pipeline."""
+"""Reload a joint2 or archived cycle28 RAW export and sample with the native QwenImage21Pipeline."""
 
 import argparse
 from pathlib import Path
@@ -18,9 +18,10 @@ def infer(
     if steps < 1:
         raise ValueError("steps must be positive")
     meta = read_metadata(adapter)
-    if meta["protocol"] != cycle28.PROTOCOL or meta.get("profile") != cycle28.PROFILE:
+    profile = meta.get("profile")
+    if profile not in cycle28.PROFILES or meta["protocol"] != cycle28.PROTOCOLS[profile]:
         raise ValueError("adapter protocol differs from this backend")
-    bank = cycle28.Bank(runtime.model).to(runtime.device)
+    bank = cycle28.Bank(runtime.model, profile).to(runtime.device)
     particles = torch.empty(bank.particle_shape, device=runtime.device)
     try:
         load_adapter(adapter, bank, particles, cycle28.metadata(runtime, bank))
@@ -60,7 +61,7 @@ def main(argv=None):
             parser.error("use .png to preserve the native RGBA output")
     # Read the protocol before allocating a model or permitting a download.
     meta = read_metadata(args.adapter)
-    if meta["protocol"] != cycle28.PROTOCOL or meta.get("profile") != cycle28.PROFILE:
+    if meta.get("profile") not in cycle28.PROFILES or meta["protocol"] != cycle28.PROTOCOLS[meta["profile"]]:
         parser.error("adapter protocol differs from the supported text-to-image protocol")
     if args.dummy:
         if args.model_dir or args.allow_hub or args.device != "cpu" or args.out.suffix != ".pt":

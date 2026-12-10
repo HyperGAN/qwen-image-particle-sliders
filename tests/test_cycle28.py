@@ -2,6 +2,7 @@
 
 import json
 
+import pytest
 import torch
 from safetensors.torch import load_file
 
@@ -19,12 +20,14 @@ def test_default_cli_full_resume_and_native_raw(tmp_path):
     meta = packet["metadata"]
     signature = packet["game"]["config"]
     assert (meta["profile"], signature["pg_version"], signature["sigma"], signature["response_scale"]) == (
-        "anima-2b-v2",
+        "particle-joint2-r16-v1",
         "0.17.0",
         0.15,
         1.0,
     )
     assert meta["formulation"]["spectral_norm"] and len(meta["targets"]) == 8
+    assert meta["formulation"]["critic"] == "joint2" and meta["formulation"]["shared_net"]
+    assert meta["protocol"]["engine"] == "particle_sliders.joint2_game.Joint2Game"
     assert packet["run_config"]["training_field"] == "native-single-image-BCHW-v1"
     assert len(signature["response_shape"]) == 3
     assert [json.loads(x)["step"] for x in (tmp_path / "fit/train.jsonl").read_text().splitlines()] == [1, 2]
@@ -54,11 +57,15 @@ def test_default_cli_full_resume_and_native_raw(tmp_path):
     assert not torch.equal(latents[0], latents[1])
 
 
-def test_scoped_native_training_and_inference_use_the_same_profile():
+@pytest.mark.parametrize("module", ["joint2_field_lifecycle", "cycle28_field_lifecycle"])
+def test_scoped_native_training_and_inference_use_the_same_profile(module):
+    from importlib import import_module
+
     from particle_sliders.inference import open_inference
     from particle_sliders.lifecycle import SessionConfig
 
-    from qwen_image_sliders.cycle28_field_lifecycle import BACKEND, BACKEND_NAME, INFERENCE
+    lifecycle = import_module("qwen_image_sliders." + module)
+    BACKEND, BACKEND_NAME, INFERENCE = lifecycle.BACKEND, lifecycle.BACKEND_NAME, lifecycle.INFERENCE
 
     config = SessionConfig(
         BACKEND_NAME,
@@ -106,9 +113,9 @@ def test_merged_raw_keeps_each_cycle28_cloud_and_signed_projection(tmp_path):
     strengths = (0.75, -0.25)
     for index, strength in enumerate(strengths):
         torch.manual_seed(100 + index)
-        bank = cycle28.Bank(runtime.model)
+        bank = cycle28.Bank(runtime.model, cycle28.CYCLE28_PROFILE)
         try:
-            particles = cycle28.require_profile().shared_particles()
+            particles = cycle28.require_profile(cycle28.CYCLE28_PROFILE).shared_particles()
             with torch.no_grad():
                 for branch in bank.layers:
                     branch.up.weight.normal_(std=0.05)
@@ -125,10 +132,35 @@ def test_merged_raw_keeps_each_cycle28_cloud_and_signed_projection(tmp_path):
             assert torch.equal(branch(probe, native.particles), contributions[0][i] + contributions[1][i])
 
 
+def test_merge_refuses_joint2_shared_net_adapters(tmp_path):
+    from particle_slider_merging.task import merge
+
+    from qwen_image_sliders import cycle28
+    from qwen_image_sliders.checkpoint import save_adapter
+    from qwen_image_sliders.merge_provider import merge as provider
+    from qwen_image_sliders.tiny import TinyRuntime
+
+    runtime = TinyRuntime(11)
+    sources = []
+    for index in range(2):
+        bank = cycle28.Bank(runtime.model)
+        try:
+            assert bank.profile == cycle28.JOINT2_PROFILE
+            assert {id(branch.net) for branch in bank.layers} == {id(bank.net)}
+            particles = cycle28.require_profile().shared_particles()
+            path = tmp_path / f"joint2-{index}.safetensors"
+            save_adapter(path, bank.state_dict(), particles, cycle28.metadata(runtime, bank))
+            sources.append((path, 0.5))
+        finally:
+            bank.close()
+    with pytest.raises(ValueError, match="joint2 shared-net"):
+        merge("qwen-image", sources, tmp_path / "merged.safetensors", provider=provider)
+
+
 def test_stock_large_image_penalty_on_native_qwen_fields(monkeypatch):
     from particlegan._unified_v17 import penalty
 
-    from qwen_image_sliders import cycle28_field_lifecycle
+    from qwen_image_sliders import joint2_field_lifecycle
 
     torch.set_num_threads(2)
     calls = []
@@ -152,7 +184,7 @@ def test_stock_large_image_penalty_on_native_qwen_fields(monkeypatch):
             {"neutral": "blue bowl", "positive": "glossy bowl"},
         ],
     }
-    binding = cycle28_field_lifecycle.prepare(options)
+    binding = joint2_field_lifecycle.prepare(options)
     try:
         game = binding.game
         row = game.rows[0]
@@ -232,7 +264,8 @@ def test_pre_field_cycle28_cli_full_and_raw_keep_original_reader(tmp_path):
     assert torch.isfinite(torch.load(tmp_path / "archive.pt", weights_only=True)["latents"]).all()
 
 
-def test_current_paired_raw_loads_through_installed_cli(tmp_path):
+@pytest.mark.parametrize("backend_name", ["qwen-joint2-image", "qwen-anima-v2-image"])
+def test_current_paired_raw_loads_through_installed_cli(tmp_path, backend_name):
     from particle_sliders.lifecycle import SessionConfig, backend
 
     from qwen_image_sliders import cycle28
@@ -240,7 +273,7 @@ def test_current_paired_raw_loads_through_installed_cli(tmp_path):
     from qwen_image_sliders.teachers import load_prompts
 
     config = SessionConfig(
-        "qwen-anima-v2-image", "qwen-load", dummy=True, steps=2, seed=17, rows=load_prompts(None)[:2]
+        backend_name, "qwen-load", dummy=True, steps=2, seed=17, rows=load_prompts(None)[:2]
     )
     path = tmp_path / "adapter.safetensors"
     with backend(config.backend).open(config) as session:

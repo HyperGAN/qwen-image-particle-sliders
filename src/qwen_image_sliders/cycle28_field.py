@@ -1,7 +1,6 @@
 """Qwen's native single-image response at the released ParticleGAN BCHW boundary."""
 
 import torch
-from particle_sliders.anima_v2_game import AnimaV2Game
 from torch import nn
 
 from . import cycle28
@@ -24,8 +23,10 @@ class ImageResponse(cycle28.NativeResponse):
         return result
 
 
-def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True):
-    winner = cycle28.require_profile()
+def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True, profile=cycle28.PROFILE):
+    """Fresh runs train the joint2 winner; archived cycle28 FULL resume with profile=anima-2b-v2."""
+    winner = cycle28.require_profile(profile)
+    game_class = cycle28.engine(profile)
     torch.manual_seed(seed)
     if (
         sum(
@@ -36,14 +37,14 @@ def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True):
         < 2
     ):
         raise ValueError("Qwen training requires two nondegenerate noncontrol edits")
-    bank = cycle28.Bank(runtime.model).to(runtime.device)
+    bank = cycle28.Bank(runtime.model, profile).to(runtime.device)
     try:
         particles = winner.shared_particles(device=runtime.device)
         adapter = ImageResponse(runtime, bank, particles)
         prepared = [adapter.prepare(row) for row in response_rows(runtime, records)]
         target = torch.cat([row.target for row in prepared])
         neutral = torch.cat([row.neutral for row in prepared])
-        critic = winner.PairedFormCritic(target.shape[1], channel_axis=1).to(runtime.device)
+        critic = cycle28.make_critic(profile, target.shape[1], runtime.device)
         initialization = None
         if fresh:
             owner = nn.Module()
@@ -53,11 +54,11 @@ def build_game(runtime, records, *, seed, steps, batch, rates, fresh=True):
                 owner,
                 critic,
                 seed=seed,
-                cohort_id=cycle28.PROFILE,
+                cohort_id=profile,
                 source_identity=runtime.base_identity,
                 particles=particles,
             )
-        game = AnimaV2Game(
+        game = game_class(
             adapter,
             prepared,
             critic,

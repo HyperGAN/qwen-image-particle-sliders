@@ -11,14 +11,15 @@ from .teachers import paired_records, validate_pairs
 BACKEND_NAME = "qwen-anima-v2"
 
 
-def validate(options):
+def validate(options, *, profile=cycle28.CYCLE28_PROFILE):
     if set(options) - (lifecycle._TRAIN | lifecycle._RUNTIME | {"dummy", "base_precision", "ema_decay"}):
         raise ValueError("Unknown Qwen training option")
+    critic_kind = cycle28.CRITICS[profile]
     if (
         options.get("preset", "unified_v17") != "unified_v17"
-        or options.get("critic_kind", "paired-form") != "paired-form"
+        or options.get("critic_kind", critic_kind) != critic_kind
     ):
-        raise ValueError("Anima V2 uses unified_v17 and its paired-form critic")
+        raise ValueError(f"{profile} uses unified_v17 and its {critic_kind} critic")
     from particle_sliders.weight_policy import require_no_weight_ema
 
     require_no_weight_ema(options.get("ema_decay"))
@@ -95,6 +96,7 @@ def prepare(options, *, runtime=None, admission=None, fresh=True):
             steps=options.get("steps", 4),
             rates=rates(options),
             fresh=fresh,
+            profile=cycle28.CYCLE28_PROFILE,
         )
         spec = specification(game.backend, runtime, dummy=options.get("dummy", False))
     except BaseException:
@@ -150,7 +152,7 @@ def specification(native, runtime, *, dummy):
     return INFERENCE.specification(
         native,
         model_identity=inference._model_identity(runtime),
-        protocol=cycle28.PROTOCOL["id"],
+        protocol=cycle28.CYCLE28_PROTOCOL["id"],
         configuration=profile,
     )
 
@@ -165,11 +167,11 @@ def prepare_inference(options, spec):
     restore = lifecycle._runtime_cleanup(runtime)
     bank = None
     try:
-        bank = cycle28.Bank(runtime.model).to(runtime.device)
-        particles = cycle28.require_profile().shared_particles(device=runtime.device)
+        bank = cycle28.Bank(runtime.model, cycle28.CYCLE28_PROFILE).to(runtime.device)
+        particles = cycle28.require_profile(cycle28.CYCLE28_PROFILE).shared_particles(device=runtime.device)
         native = cycle28.NativeResponse(runtime, bank, particles)
         identity = native_identity(
-            native, model_identity=inference._model_identity(runtime), protocol=cycle28.PROTOCOL["id"]
+            native, model_identity=inference._model_identity(runtime), protocol=cycle28.CYCLE28_PROTOCOL["id"]
         )
     except BaseException:
         if bank is not None:

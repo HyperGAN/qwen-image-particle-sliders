@@ -1,11 +1,11 @@
-"""Train Qwen-Image 2.1's native velocity pairs with anima-2b-v2."""
+"""Train Qwen-Image 2.1's native velocity pairs with the joint2 winner (particle-joint2-r16-v1)."""
 
 import argparse
 from pathlib import Path
 
 import torch
 
-from . import cycle28, cycle28_field, cycle28_field_lifecycle, cycle28_lifecycle
+from . import cycle28, cycle28_field, cycle28_field_lifecycle, cycle28_lifecycle, joint2_field_lifecycle
 from .teachers import load_prompts
 from .train import _existing_output, _write_training
 
@@ -14,9 +14,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--profile",
-        choices=(cycle28.PROFILE, "legacy"),
-        default=cycle28.PROFILE,
-        help="fresh default: anima-2b-v2; use legacy in its pinned environment",
+        choices=(*cycle28.PROFILES, "legacy"),
+        help="fresh default: particle-joint2-r16-v1; anima-2b-v2 resumes archived cycle28 FULL; "
+        "use legacy in its pinned environment",
     )
     parser.add_argument("--dummy", action="store_true")
     parser.add_argument("--model-dir", type=Path)
@@ -29,7 +29,7 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--batch", type=int, default=2)
     parser.add_argument("--preset", choices=["unified_v17"], default="unified_v17")
-    parser.add_argument("--critic", choices=["paired-form"], default="paired-form")
+    parser.add_argument("--critic", choices=sorted(set(cycle28.CRITICS.values())))
     for key in ("g-lr", "lr", "d-lr-mult", "prior-lr-mult"):
         parser.add_argument("--" + key, type=float)
     parser.add_argument("--height", type=int, default=512)
@@ -42,6 +42,19 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.stop_after is not None and not 1 <= args.stop_after <= args.steps:
         parser.error("--stop-after must be within the fixed update budget")
+    previous = None
+    if args.resume:
+        previous = torch.load(args.resume, map_location="cpu", weights_only=True, mmap=True)
+        saved = previous["metadata"].get("profile")
+        if args.profile is not None and args.profile != saved:
+            parser.error("--profile differs from the FULL checkpoint's saved profile")
+        args.profile = saved
+    profile = args.profile or cycle28.PROFILE
+    if profile not in cycle28.PROFILES:
+        parser.error("legacy runs use qwen-slider-train in their pinned environment")
+    critic_kind = cycle28.CRITICS[profile]
+    if args.critic not in (None, critic_kind):
+        parser.error(f"{profile} uses its {critic_kind} critic")
     opts = dict(
         rows=load_prompts(args.prompts),
         seed=args.seed,
@@ -55,7 +68,7 @@ def main(argv=None):
         records_per_pair=args.records_per_pair,
         gradient_checkpointing=args.gradient_checkpointing,
         preset=args.preset,
-        critic_kind=args.critic,
+        critic_kind=critic_kind,
         **{
             key: getattr(args, key)
             for key in ("lr", "g_lr", "d_lr_mult", "prior_lr_mult")
@@ -66,17 +79,15 @@ def main(argv=None):
         if args.allow_hub or args.model_dir or args.cache_dir or args.device != "cpu":
             parser.error("--dummy requires CPU and accepts no download options")
         opts.update(height=32, width=32, trajectory_steps=4, steps=min(args.steps, 4))
-    lifecycle = cycle28_field_lifecycle
-    previous = None
-    if args.resume:
-        previous = torch.load(args.resume, map_location="cpu", weights_only=True, mmap=True)
+    lifecycle = joint2_field_lifecycle if profile == cycle28.JOINT2_PROFILE else cycle28_field_lifecycle
+    if previous is not None:
         recorded_field = previous["run_config"].get("training_field")
-        if recorded_field is None:
+        if recorded_field is None and profile == cycle28.CYCLE28_PROFILE:
             lifecycle = cycle28_lifecycle
         elif recorded_field != cycle28_field.FIELD:
             raise ValueError("Unknown Qwen training field in FULL checkpoint")
     lifecycle.validate(opts)
-    cycle28.require_profile()
+    cycle28.require_profile(profile)
     _existing_output(args.outdir, args.resume)
     runtime = (
         None
@@ -94,7 +105,7 @@ def main(argv=None):
             init = previous["run_config"]["initialization"]
             del previous
         config = dict(opts, recipe_overrides=lifecycle.rates(opts), initialization=init)
-        if lifecycle is cycle28_field_lifecycle:
+        if lifecycle is not cycle28_lifecycle:
             config["training_field"] = cycle28_field.FIELD
         _write_training(
             game, meta, config, args.outdir, args.resume, min(opts["steps"], args.stop_after or opts["steps"])
