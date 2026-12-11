@@ -1,6 +1,6 @@
 {
   "core": {
-    "commit": "0f72a7fdb1364dacead7807a03224cee807d760d",
+    "commit": "d19d573645001a4bdffebe933d79911319965d21",
     "license": "MIT",
     "lifecycle": "particle_sliders.lifecycle.open_session",
     "native_adapter": "qwen_image_sliders.image_bindings.QwenImage21ResponseAdapter",
@@ -88,7 +88,8 @@
       "particle_sliders/strength_schedule.py": "fed34a2d3f70fd793f8b13cb605e80442699912edb3cab3258c1e21f92e50282",
       "particle_sliders/teachers.py": "9a35fcff05a15d00f6aa67b5cb9e53cf55526d7e06631ef8cfeb0169519818d2",
       "particle_sliders/weight_policy.py": "a254493817f7b9b259d1c1defcb7eb967a2bcf9ca776e68a92e09a24dffac29a",
-      "concept_slider_core/__init__.py": "f56095b07df19a43819d4a5e37ead17cac73899f93db3e23cd832cf757edad5c"
+      "concept_slider_core/__init__.py": "f56095b07df19a43819d4a5e37ead17cac73899f93db3e23cd832cf757edad5c",
+      "particle_sliders/calibration.py": "ba99f3e40ee190d6815aec74250309f0d3794cd815945f6dec87d6f5ff4b1f8b"
     },
     "subdirectory": "packages/particle-sliders-core",
     "version": "0.17.0"

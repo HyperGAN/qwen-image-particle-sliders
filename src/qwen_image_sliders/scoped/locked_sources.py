@@ -10,8 +10,8 @@ ORIGINAL = {
         "sha256": "7878c9edb1780713503134bdf851ec7344f1a8c586a6bbcbfc9d5da7ab58a26b",
     },
     "backend.lock.json": {
-        "bytes": 43584,
-        "sha256": "5fb55b24c485948e22d5f45aa5d3f24d889e9f8cdd7a76890a49a7812452dee8",
+        "bytes": 43693,
+        "sha256": "5544bb39bb737b886c85cdbf31362e4c162fe55f20c2ad98e81f325ce02d9f2d",
     },
     "checkpoint.py": {
         "bytes": 4231,
