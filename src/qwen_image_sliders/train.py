@@ -1,4 +1,4 @@
-"""Train native Qwen-Image 2.1 responses with the installed ParticleGAN 0.16.0 API."""
+"""Train native Qwen-Image 2.1 responses with the installed ParticleGAN 0.17.0 API."""
 
 import argparse
 import json
@@ -6,10 +6,10 @@ from pathlib import Path
 
 import torch
 from particle_sliders.backends import ResponseRow
+from particle_sliders.engine import DEFAULT_PRESET as DEFAULT_RECIPE
 from particle_sliders.engine import ConditionalParticleGAN
 from particle_sliders.lifecycle import advance, atomic_json, atomic_save
 from particle_sliders.readout_critic import ConditionalReadoutCritic
-from particlegan.recipes import DEFAULT_RECIPE
 
 from qwen_image_sliders.image_bindings import QwenImage21ResponseAdapter, image_condition_features
 

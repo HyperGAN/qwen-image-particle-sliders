@@ -1,4 +1,4 @@
-"""Offline native CPU PG0.16.0 resume proof (historical command name retained)."""
+"""Offline native CPU PG0.17.0 resume proof (historical command name retained)."""
 
 import argparse
 import hashlib
@@ -36,7 +36,7 @@ def fingerprint(value):
 
 
 def main():
-    from particlegan.recipes import DEFAULT_RECIPE
+    from particle_sliders.engine import DEFAULT_PRESET as DEFAULT_RECIPE
 
     from qwen_image_sliders.contracts import TRAINING_PRESETS
 

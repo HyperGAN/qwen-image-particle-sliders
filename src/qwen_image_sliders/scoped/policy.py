@@ -1,6 +1,6 @@
 """Explicit Qwen-Image2.1 fresh-components policy; authored Source, not executed.
 
-Use the source-verified ParticleGAN 0.16.0 initializer.
+Use the source-verified ParticleGAN 0.17.0 initializer.
 Only down matrices receive host-scale QR; declared banks receive R2Normal.
 Every other owned parameter is explicitly KEEP.  Original model modules,
 Parameter objects, forward methods and optimizer ownership remain untouched.
@@ -193,10 +193,10 @@ def initialize(
             "truthful fresh construction before optimizers required; resume/inference never initialize"
         )
     if (
-        metadata.version("particlegan") != "0.16.0"
+        metadata.version("particlegan") != "0.17.0"
         or source_record(pg_init.__file__)["sha256"] != INIT_SHA256
     ):
-        raise ValueError("exact already admitted PG0.16.0 initializer Source required")
+        raise ValueError("exact already admitted PG0.17.0 initializer Source required")
     rows = policies(product, adapter, critic, particles=particles, qwen_profile=qwen_profile)
     policy = POLICIES[product]
     before = [tensor_sha(row["parameter"]) for row in rows]
