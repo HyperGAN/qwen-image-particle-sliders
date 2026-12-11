@@ -1,6 +1,6 @@
 {
   "core": {
-    "commit": "d19d573645001a4bdffebe933d79911319965d21",
+    "commit": "461117f6e1a7ff63d7c0626e742fda5c24e855df",
     "license": "MIT",
     "lifecycle": "particle_sliders.lifecycle.open_session",
     "native_adapter": "qwen_image_sliders.image_bindings.QwenImage21ResponseAdapter",
