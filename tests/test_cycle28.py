@@ -291,7 +291,8 @@ def test_current_paired_raw_loads_through_installed_cli(tmp_path, backend_name):
     assert latents.numel() > 0 and torch.isfinite(latents).all()
 
 
-def test_archived_cycle28_identity_accepts_only_the_recorded_drift():
+@pytest.mark.parametrize("release", ["0.16.2", "0.17.0"])
+def test_archived_cycle28_identity_accepts_only_the_recorded_drift(release):
     import copy
 
     from qwen_image_sliders import cycle28
@@ -305,14 +306,21 @@ def test_archived_cycle28_identity_accepts_only_the_recorded_drift():
     }
     current["shared_api"]["sources"]["particle_sliders.reference"] = "current"
     stored = copy.deepcopy(current)
-    for (*parents, leaf), value in ARCHIVED[0].items():
+    writer = next(record for record in ARCHIVED if record["shared_api", "particlegan_version"] == release)
+    for (*parents, leaf), value in writer.items():
         node = stored
         for key in parents:
             node = node[key]
         node[leaf] = value
     assert expected_for(current, stored) == stored
     other = copy.deepcopy(stored)
-    other["shared_api"]["particlegan_version"] = "0.16.2"
+    other["shared_api"]["particlegan_version"] = "0.16.2" if release == "0.17.0" else "0.17.0"
+    assert expected_for(current, other) is current
+    other = copy.deepcopy(stored)
+    other["shared_api"]["sources"]["particle_sliders.engine"] = "0" * 64
+    assert expected_for(current, other) is current
+    other = copy.deepcopy(stored)
+    other["product_sources"]["cycle28.py"] = "0" * 64
     assert expected_for(current, other) is current
     other = copy.deepcopy(stored)
     other["formulation"]["preset"] = "unified_v20"

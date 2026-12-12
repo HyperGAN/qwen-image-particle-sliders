@@ -76,6 +76,39 @@ ARCHIVED = (
     },
     {**_CYCLE28, ("product_sources", "train.py"): _PREVIOUS_TRAIN},
     _CYCLE28,
+    # 92e5c59 is the last 0.16.2 cycle28 writer, with core 8b5bdc5f.
+    {
+        ("shared_api", "package_version"): "0.16.0",
+        ("shared_api", "particlegan_version"): "0.16.2",
+        ("formulation", "preset"): "unified_v17",
+        (
+            "shared_api",
+            "sources",
+            "particle_sliders.anima_v2",
+        ): "250c0476d66b81bb43192e2487105c5d2f64f10f67b8e3c8d73bc7d043d5fa7e",
+        (
+            "shared_api",
+            "sources",
+            "particle_sliders.anima_v2_game",
+        ): "7a2d3ada900b544b40bb3cf7706b24a622933fe2b273fb13fa520e76dae78f4c",
+        (
+            "shared_api",
+            "sources",
+            "particle_sliders.engine",
+        ): "448ccf9080c830ac8f8f1aa01a472740d83d74d531d8d132dc0b7b225cc2a257",
+        (
+            "shared_api",
+            "sources",
+            "particle_sliders.initialization",
+        ): "8a46884f141e8b4b2f84aa6abba1fd2c8a3f6e5ddaffa5df32350a4e762c5d56",
+        (
+            "shared_api",
+            "sources",
+            "particle_sliders.reference",
+        ): "2c5809edd3818fab9efdd0c5234ea6b5027de5fc0130155e537950471018a371",
+        ("product_sources", "cycle28.py"): "c5efd8b3c18400809c407b0526d99981a3817db0e8f14df56de999cb6ff29d2a",
+        ("product_sources", "train.py"): _PREVIOUS_TRAIN,
+    },
 )
 _JOINT2_ARCHIVED = (
     {**_JOINT2, ("product_sources", "train.py"): _PREVIOUS_TRAIN},
