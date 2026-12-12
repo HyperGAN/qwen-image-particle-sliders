@@ -77,7 +77,7 @@ def runtime_sources():
             raise ValueError("strict native implementation bytes differ: " + name)
         result[name] = dict(version=dist.version, sources_sha256=hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest())
     require_origin("diffusers", "https://github.com/huggingface/diffusers.git", "1d5d056ecff3a8c1d887a7dd1aa66ca4a0323458")
-    require_origin("hypergan", "https://github.com/HyperGAN/HyperGAN.git", "47bddd1bc639cdd84f25c035a70e336f0608bfa3")
+    require_origin("hypergan", "https://github.com/HyperGAN/HyperGAN.git", "ea6e227fbe63b26b0129390d2589ea6ab1316ee7")
     import torch
     if torch.__version__ != "2.13.0+cu126" or torch.version.cuda != "12.6":
         raise ValueError("strict native execution requires actual Torch2.13.0+cu126")
