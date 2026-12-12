@@ -13,7 +13,7 @@ def test_candidate_builder_rejects_unverified_core_before_writing_profile(tmp_pa
     )
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
-    wheel = tmp_path / "particle_sliders_core-0.15.2-py3-none-any.whl"
+    wheel = tmp_path / "particle_sliders_core-0.18.0-py3-none-any.whl"
     wheel.write_bytes(b"unqualified replacement")
     destination = tmp_path / "profile"
     with pytest.raises(ValueError, match="exact reviewed candidate artifact"):
@@ -68,7 +68,7 @@ def test_public_candidate_rejects_unlocked_recursive_data(monkeypatch):
     spec.loader.exec_module(builder)
     document = b"verified package metadata"
     profile = {
-        "core_commit": "ec1161f5d74481be3540cb0dfa63d0e8f8b54e90",
+        "core_commit": "e61aea24da8bbc427b04c779f0d628afd45303ed",
         "core_pyproject_sha256": hashlib.sha256(document).hexdigest(),
         "core_src_tree": "a" * 40,
         "core_source_sha256": {"particle_sliders/LICENSE": "b" * 64},
@@ -121,6 +121,14 @@ def test_candidate_metadata_transformation_survives_canonical_version_bump(tmp_p
     assert metadata["version"] == "0.3.0a3"
     assert "particlegan==" + profile["particlegan_version"] in metadata["dependencies"]
     assert "qwen-slider-train" not in metadata["scripts"]
+    assert metadata["entry-points"] == {
+        "particle_sliders.image_backends": {
+            "qwen-hndl": "qwen_image_sliders.hypergan_hndl_lifecycle:BACKEND"
+        },
+        "particle_sliders.inference_backends": {
+            "qwen-hndl": "qwen_image_sliders.hypergan_hndl_inference:INFERENCE_BACKEND"
+        },
+    }
     assert '__version__ = "0.3.0a3"' in (destination / "src/qwen_image_sliders/__init__.py").read_text()
     for name in ("contracts.py", "runtime.py"):
         source = (destination / "src/qwen_image_sliders" / name).read_text()

@@ -1,7 +1,7 @@
 # Publication and qualification status
 
-The canonical Qwen Image 2.1 package uses shared core 0.15.2 and ParticleGAN
-0.11.1. The [lifecycle guide](LIFECYCLE.md) documents the current software
+The canonical Qwen Image 2.1 package uses shared core 0.18.0 and ParticleGAN
+0.18.0. The [lifecycle guide](LIFECYCLE.md) documents the current software
 entry points. The [strict native candidate](native-strict/README.md) and
 [HNDL candidate](docs/hypergan-hndl-candidate.md) have separate packages.
 

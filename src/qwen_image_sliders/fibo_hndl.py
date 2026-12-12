@@ -44,7 +44,7 @@ def verified_builder():
         "particle-sliders-hypergan-hndl-profile-v2",
         PROFILE,
         "0.10.0",
-        "5f368a3770cf5bdae0448995c9f76e29af8049f7",
+        "47bddd1bc639cdd84f25c035a70e336f0608bfa3",
     ):
         raise ValueError("Fibo HNDL profile manifest contradicts the binding")
     hndl_root = Path(hndl.__file__).parent
@@ -64,7 +64,7 @@ def verified_builder():
     identity = {
         "profile": PROFILE,
         "hndl_version": "0.10.0",
-        "hypergan_commit": "5f368a3770cf5bdae0448995c9f76e29af8049f7",
+        "hypergan_commit": "47bddd1bc639cdd84f25c035a70e336f0608bfa3",
         "hypergan_build_provenance_sha256": _sha(provenance),
         "runtime_sources_sha256": _sha(ROOT / "fibo_hndl_010_sources.json"),
         "projection_sha256": _sha(ROOT / "fibo_projection.hndl"),

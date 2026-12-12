@@ -9,7 +9,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-TARGET = "ec1161f5d74481be3540cb0dfa63d0e8f8b54e90"
+TARGET = "e61aea24da8bbc427b04c779f0d628afd45303ed"
 PREFIX = "packages/particle-sliders-core/"
 
 
@@ -40,6 +40,11 @@ def regenerate(repository, wheel, destination):
         raise ValueError("the built core wheel differs from the reviewed Git sources")
     git_paths = sorted(sources)
     sources = actual
+    release = json.loads(git("show", TARGET + ":" + PREFIX + "src/particle_sliders/engine_release.json"))
+    hypergan_commit = "47bddd1bc639cdd84f25c035a70e336f0608bfa3"
+    host = "hypergan[components] @ git+https://github.com/HyperGAN/HyperGAN.git@" + hypergan_commit
+    if host not in metadata["project"]["dependencies"] or release["version"] != "0.18.0":
+        raise ValueError("core release or HyperGAN component provider differs")
     previous = json.loads(destination.read_text())
     record = {
         **previous,
@@ -48,11 +53,8 @@ def regenerate(repository, wheel, destination):
         "product_version": "0.3.0a3",
         "core_commit": TARGET,
         "core_version": metadata["project"]["version"],
-        "particlegan_version": next(
-            requirement.split("==", 1)[1]
-            for requirement in metadata["project"]["dependencies"]
-            if requirement.startswith("particlegan==")
-        ),
+        "particlegan_version": release["version"],
+        "hypergan_commit": hypergan_commit,
         "core_roots": ["concept_slider_core", "particle_sliders"],
         "core_src_tree": git("rev-parse", TARGET + ":" + PREFIX + "src").decode().strip(),
         "core_git_src_paths": git_paths,
@@ -68,15 +70,7 @@ def regenerate(repository, wheel, destination):
             "purpose": "Reproducible local qualification artifact; not a published release.",
         },
         "qualification": "CPU software candidate; native model and GPU qualification remain product-specific.",
-        "previous_preview": previous["previous_preview"]
-        if previous.get("core_commit") == TARGET
-        else {
-            "profile": previous["profile"],
-            "core_commit": previous["core_commit"],
-            "product_version": "0.3.0a1",
-            "product_head": "ecb50267562afa0eb374000d9761b57b0e25fde7",
-            "status": "Use the original environment. No automatic packet migration is supported.",
-        },
+        "previous_preview": previous["previous_preview"],
     }
     destination.write_text(json.dumps(record, indent=2) + "\n")
     return record

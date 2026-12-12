@@ -10,7 +10,7 @@ from .assets import digest
 
 VERSIONS = {"torch": "2.13.0", "torchvision": "0.28.0", "diffusers": "0.41.0.dev0",
     "transformers": "5.17.0", "accelerate": "1.15.0", "safetensors": "0.8.0",
-    "hypergan": "2.0.0", "hndl": "0.10.0", "Pillow": "13.0.0", "numpy": "2.5.4", "huggingface-hub": "1.33.0", "tokenizers": "0.23.3"}
+    "hypergan": "2.5.0", "hndl": "0.10.0", "Pillow": "13.0.0", "numpy": "2.5.4", "huggingface-hub": "1.33.0", "tokenizers": "0.23.3"}
 PACKAGES = {"Pillow": "PIL", "huggingface-hub": "huggingface_hub"}
 
 
@@ -32,7 +32,7 @@ def verify_sources():
     import qwen_image_sliders
     from qwen_image_sliders.core_profile import require_current_core
     require_current_core()
-    core = {"commit": CORE, "profile": "official-PG0.11.1-auto"}
+    core = {"commit": CORE, "profile": "official-PG0.18.0-auto"}
     require_origin("particle-sliders-core", "https://github.com/HyperGAN/particle-sliders.git", CORE,
                    "packages/particle-sliders-core")
     base = require_origin("qwen-image-particle-sliders", "https://github.com/HyperGAN/qwen-image-particle-sliders.git", BASE)
@@ -77,7 +77,7 @@ def runtime_sources():
             raise ValueError("strict native implementation bytes differ: " + name)
         result[name] = dict(version=dist.version, sources_sha256=hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest())
     require_origin("diffusers", "https://github.com/huggingface/diffusers.git", "1d5d056ecff3a8c1d887a7dd1aa66ca4a0323458")
-    require_origin("hypergan", "https://github.com/HyperGAN/HyperGAN.git", "5f368a3770cf5bdae0448995c9f76e29af8049f7")
+    require_origin("hypergan", "https://github.com/HyperGAN/HyperGAN.git", "47bddd1bc639cdd84f25c035a70e336f0608bfa3")
     import torch
     if torch.__version__ != "2.13.0+cu126" or torch.version.cuda != "12.6":
         raise ValueError("strict native execution requires actual Torch2.13.0+cu126")
