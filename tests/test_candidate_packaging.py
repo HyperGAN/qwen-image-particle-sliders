@@ -68,7 +68,7 @@ def test_public_candidate_rejects_unlocked_recursive_data(monkeypatch):
     spec.loader.exec_module(builder)
     document = b"verified package metadata"
     profile = {
-        "core_commit": "e61aea24da8bbc427b04c779f0d628afd45303ed",
+        "core_commit": "9700a8efb031fb0f52380578ab9a4ec8e9c1393a",
         "core_pyproject_sha256": hashlib.sha256(document).hexdigest(),
         "core_src_tree": "a" * 40,
         "core_source_sha256": {"particle_sliders/LICENSE": "b" * 64},

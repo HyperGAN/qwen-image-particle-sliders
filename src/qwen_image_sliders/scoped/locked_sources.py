@@ -11,7 +11,7 @@ ORIGINAL = {
     },
     "backend.lock.json": {
         "bytes": 45036,
-        "sha256": "331c4c9d8139256255b1433fd43923356a13afad12f973990bfa727f0f6ca9c3",
+        "sha256": "8f7d4bc6fab54d480a4588470475261f2cb7664e407812ed7a7f170cccff211f",
     },
     "checkpoint.py": {
         "bytes": 4231,

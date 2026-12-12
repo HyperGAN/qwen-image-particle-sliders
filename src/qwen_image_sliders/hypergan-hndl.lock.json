@@ -2,9 +2,9 @@
   "schema": "qwen-hypergan-hndl-candidate-v2",
   "profile": "qwen-image21-hypergan-hndl-engine-v1",
   "core_version": "0.18.0",
-  "core_commit": "e61aea24da8bbc427b04c779f0d628afd45303ed",
+  "core_commit": "9700a8efb031fb0f52380578ab9a4ec8e9c1393a",
   "particlegan_version": "0.18.0",
-  "hypergan_commit": "47bddd1bc639cdd84f25c035a70e336f0608bfa3",
+  "hypergan_commit": "ea6e227fbe63b26b0129390d2589ea6ab1316ee7",
   "hndl_version": "0.10.0",
   "qualification": "CPU software candidate; native model and GPU qualification remain product-specific.",
   "core_source_sha256": {
@@ -44,7 +44,7 @@
     "particle_sliders/execution/merge.py": "15409b32f2375549a216ed9a2e6fa8aa328035d930c5ebb636813ae7f651573c",
     "particle_sliders/execution/merge_probe.py": "8210f533342f89c0db62adda8c5e300763ad8f0240b77f196538a5158d3cbf0a",
     "particle_sliders/execution/process_identity.py": "90a7a2e7c8df9102bfcb00ebbd6c0b1079d9ea9b0f6378aceca627a2f9d5a733",
-    "particle_sliders/execution/reporting.py": "c7766d075ab547ed897603189ffd77f6faf751245aeb33b9dfb030d62ba22908",
+    "particle_sliders/execution/reporting.py": "fc18376c2612df8cafb0f0e6092103d1004051bc4d42c954e10d03613170c377",
     "particle_sliders/execution/request.py": "aec5d67f726f032da7cd08182f74e2262bf971f84d7c3a63ba1e9c7d05d35ae0",
     "particle_sliders/execution/session_worker.py": "70d9c7767f75227cf4e475af81fa2884be6afcff510254e96a95dd093b5cdc7f",
     "particle_sliders/field_critic.py": "4fbff8f1a01497f43c4b50b116a69bde5b01a6aeff6bb63d4e0c9418e69f39d1",
@@ -90,15 +90,15 @@
     "particle_sliders/teachers.py": "9a35fcff05a15d00f6aa67b5cb9e53cf55526d7e06631ef8cfeb0169519818d2",
     "particle_sliders/weight_policy.py": "a254493817f7b9b259d1c1defcb7eb967a2bcf9ca776e68a92e09a24dffac29a"
   },
-  "core_wheel_sha256": "08e9de365077db64e6dc2966f0f3dfeea18ea7b3c2f72ebbc79c541776c36d55",
-  "core_pyproject_sha256": "7861cfbbbd3ae6a3227ecc2c013b98159342dabf159d92540d194e23422ddfb5",
+  "core_wheel_sha256": "09dceb93af571b5eaab56c7a7c6d1ec965a7d7e382de8c988a862dbd48a05094",
+  "core_pyproject_sha256": "a8f4bf4dd496d0fe2fa91a9e6be9a9bb3b1f881429db98988969b8a66ef71746",
   "product_version": "0.3.0a3",
   "core_roots": [
     "concept_slider_core",
     "particle_sliders"
   ],
-  "core_src_tree": "0083b56e4ceb8fec6052664b468c8a5881f66043",
-  "core_source_closure_sha256": "96b71a1566a871249db71f1d74a12a0933a888c2c41b692f2b657403b0201a40",
+  "core_src_tree": "420d0a09b856febcc265a124b2651f3bae09b362",
+  "core_source_closure_sha256": "5ecf979f0e34ea064522b93ead33a0847cd7281e298f59f5a1616ef5d7204b46",
   "previous_preview": {
     "profile": "qwen-image21-hypergan-hndl-v2",
     "core_commit": "4abc0eb03a4e3a84fc3e6d02734c13dc7e8ea231",
@@ -713,7 +713,7 @@
     "particle_sliders/yue2_native.py"
   ],
   "core_wheel_build": {
-    "source_date_epoch": 1797046553,
+    "source_date_epoch": 1797053941,
     "setuptools": "84.2.1",
     "purpose": "Reproducible local qualification artifact; not a published release."
   }

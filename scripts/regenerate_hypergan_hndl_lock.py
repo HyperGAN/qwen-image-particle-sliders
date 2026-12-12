@@ -9,7 +9,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-TARGET = "e61aea24da8bbc427b04c779f0d628afd45303ed"
+TARGET = "9700a8efb031fb0f52380578ab9a4ec8e9c1393a"
 PREFIX = "packages/particle-sliders-core/"
 
 
@@ -41,7 +41,7 @@ def regenerate(repository, wheel, destination):
     git_paths = sorted(sources)
     sources = actual
     release = json.loads(git("show", TARGET + ":" + PREFIX + "src/particle_sliders/engine_release.json"))
-    hypergan_commit = "47bddd1bc639cdd84f25c035a70e336f0608bfa3"
+    hypergan_commit = "ea6e227fbe63b26b0129390d2589ea6ab1316ee7"
     host = "hypergan[components] @ git+https://github.com/HyperGAN/HyperGAN.git@" + hypergan_commit
     if host not in metadata["project"]["dependencies"] or release["version"] != "0.18.0":
         raise ValueError("core release or HyperGAN component provider differs")

@@ -7,7 +7,7 @@ original pins for older artifacts. The packaged and repository copies of
 
 | Source | Pin | Role / license |
 |---|---|---|
-| HyperGAN/particle-sliders | `e61aea24da8bbc427b04c779f0d628afd45303ed` | Canonical shared core 0.18.0, MIT |
+| HyperGAN/particle-sliders | `9700a8efb031fb0f52380578ab9a4ec8e9c1393a` | Canonical shared core 0.18.0, MIT |
 | HyperGAN/ParticleGAN | `9d0ce9697bd0f67b844e6a60e60f5a118d3b3dc9` | Released ParticleGAN 0.18.0, MIT |
 | huggingface/diffusers | `1d5d056ecff3a8c1d887a7dd1aa66ca4a0323458` | Native pipeline/transformer/scheduler; Apache-2.0 |
 | QwenLM/Qwen-Image-2.1 | `1993c3a4821f977df0b6dd2661ff5b40239aa55a` | Official requirements and license reference |
