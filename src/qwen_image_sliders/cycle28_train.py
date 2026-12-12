@@ -28,7 +28,7 @@ def main(argv=None):
     parser.add_argument("--stop-after", type=int)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--batch", type=int, default=2)
-    parser.add_argument("--preset", choices=["unified_v17"], default="unified_v17")
+    parser.add_argument("--preset", choices=["unified_v20"], default="unified_v20")
     parser.add_argument("--critic", choices=sorted(set(cycle28.CRITICS.values())))
     for key in ("g-lr", "lr", "d-lr-mult", "prior-lr-mult"):
         parser.add_argument("--" + key, type=float)

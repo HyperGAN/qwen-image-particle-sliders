@@ -21,7 +21,7 @@ def test_default_cli_full_resume_and_native_raw(tmp_path):
     signature = packet["game"]["config"]
     assert (meta["profile"], signature["pg_version"], signature["sigma"], signature["response_scale"]) == (
         "particle-joint2-r16-v1",
-        "0.17.0",
+        "0.18.0",
         0.15,
         1.0,
     )
@@ -158,7 +158,7 @@ def test_merge_refuses_joint2_shared_net_adapters(tmp_path):
 
 
 def test_stock_large_image_penalty_on_native_qwen_fields(monkeypatch):
-    from particlegan._unified_v17 import penalty
+    from particlegan._unified_v20 import penalty
 
     from qwen_image_sliders import joint2_field_lifecycle
 
@@ -227,7 +227,7 @@ def test_pre_field_cycle28_cli_full_and_raw_keep_original_reader(tmp_path):
         "trajectory_steps": 4,
         "records_per_pair": 2,
         "gradient_checkpointing": False,
-        "preset": "unified_v17",
+        "preset": "unified_v20",
         "critic_kind": "paired-form",
     }
     saved = tmp_path / "original"
@@ -278,15 +278,15 @@ def test_current_paired_raw_loads_through_installed_cli(tmp_path, backend_name):
     path = tmp_path / "adapter.safetensors"
     with backend(config.backend).open(config) as session:
         game = session.game
-        assert game.signature["pg_version"] == "0.17.0"
-        assert game.recipe.effective_critic_formulation == "unified_v17"
+        assert game.signature["pg_version"] == "0.18.0"
+        assert game.recipe.effective_critic_formulation == "unified_v20"
         bank = game.backend.adapter
         save_adapter(path, bank.state_dict(), game.prior.z, cycle28.metadata(game.backend.runtime, bank))
     output = tmp_path / "latents.pt"
     merge_infer.main(
         ["--dummy", "--adapter", str(path), "--prompt", "blue bowl", "--out", str(output), "--steps", "2"]
     )
-    assert read_metadata(path)["shared_api"]["particlegan_version"] == "0.17.0"
+    assert read_metadata(path)["shared_api"]["particlegan_version"] == "0.18.0"
     latents = torch.load(output, weights_only=True)["latents"]
     assert latents.numel() > 0 and torch.isfinite(latents).all()
 
@@ -299,8 +299,9 @@ def test_archived_cycle28_identity_accepts_only_the_recorded_drift():
 
     current = {
         "profile": cycle28.CYCLE28_PROFILE,
-        "shared_api": {"package_version": "0.17.0", "particlegan_version": "0.17.0", "sources": {}},
+        "shared_api": {"package_version": "0.18.0", "particlegan_version": "0.18.0", "sources": {}},
         "product_sources": {"cycle28.py": "current"},
+        "formulation": {"preset": "unified_v20"},
     }
     current["shared_api"]["sources"]["particle_sliders.reference"] = "current"
     stored = copy.deepcopy(current)
@@ -312,6 +313,9 @@ def test_archived_cycle28_identity_accepts_only_the_recorded_drift():
     assert expected_for(current, stored) == stored
     other = copy.deepcopy(stored)
     other["shared_api"]["particlegan_version"] = "0.16.2"
+    assert expected_for(current, other) is current
+    other = copy.deepcopy(stored)
+    other["formulation"]["preset"] = "unified_v20"
     assert expected_for(current, other) is current
     joint2 = dict(stored, profile=cycle28.JOINT2_PROFILE)
     assert expected_for(dict(current, profile=cycle28.JOINT2_PROFILE), joint2)["product_sources"] == {
