@@ -10,8 +10,8 @@ ORIGINAL = {
         "sha256": "7878c9edb1780713503134bdf851ec7344f1a8c586a6bbcbfc9d5da7ab58a26b",
     },
     "backend.lock.json": {
-        "bytes": 43693,
-        "sha256": "5544bb39bb737b886c85cdbf31362e4c162fe55f20c2ad98e81f325ce02d9f2d",
+        "bytes": 45036,
+        "sha256": "331c4c9d8139256255b1433fd43923356a13afad12f973990bfa727f0f6ca9c3",
     },
     "checkpoint.py": {
         "bytes": 4231,
@@ -19,7 +19,7 @@ ORIGINAL = {
     },
     "contracts.py": {
         "bytes": 3190,
-        "sha256": "a2e0c9f9c6926b477a4f56436b5563b34c9e58c92272f6edb1e68a6185f10488",
+        "sha256": "3e17633c58f32e037ef8cca2aecd5dd1981d182f0f534a4cc63470e252870521",
     },
     "core_profile.py": {
         "bytes": 1387,
@@ -65,6 +65,6 @@ ORIGINAL = {
     "tiny.py": {"bytes": 2940, "sha256": "bf7e432da104a7b40b050a8017ec09a85f315ae3db427cd263c925d932222031"},
     "train.py": {
         "bytes": 16819,
-        "sha256": "ca67c4034618a4098e48334a44cb9b108b7f3123a1229eb7b6298e73d1452b76",
+        "sha256": "d73324ed3de234eedac2a35b4000c74f44060db570cb536e1ad0725126c807f7",
     },
 }

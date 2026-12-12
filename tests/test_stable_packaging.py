@@ -43,5 +43,5 @@ def test_stable_wheel_excludes_modern_runtime_and_dirty_build_artifacts(tmp_path
         (core,) = [
             value for value in metadata.get_all("Requires-Dist") if value.startswith("particle-sliders-core")
         ]
-        assert "d19d573645001a4bdffebe933d79911319965d21" in core
-        assert "particlegan==0.17.0" in metadata.get_all("Requires-Dist")
+        assert "e61aea24da8bbc427b04c779f0d628afd45303ed" in core
+        assert "particlegan==0.18.0" in metadata.get_all("Requires-Dist")

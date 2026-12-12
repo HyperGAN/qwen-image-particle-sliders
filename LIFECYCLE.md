@@ -4,7 +4,7 @@ Current and new runs disable EMA explicitly with `ema_decay=None` and use RAW
 for training evaluation, export and inference. Do not create EMA comparisons.
 Historical EMA artifacts and their recorded tests keep their original loaders.
 
-Fresh sessions select `qwen-joint2-image` with the pinned shared core 0.17.0 and ParticleGAN 0.17.0. This backend trains Q/K/V/O on native spatial velocity fields with the joint2 winner (`particle-joint2-r16-v1`: shared-net rank-16 branches and the joint2 comparator critic). `qwen-anima-v2-image` keeps the archived cycle28 paired-form field sessions. The preceding `qwen-anima-v2` lifecycle remains available to replay its original 5D FULL and native RAW. The earlier `qwen` name remains bound to its historical dependency set. Open historical artifacts with their recorded source revisions.
+Fresh sessions select `qwen-joint2-image` with the pinned shared core 0.18.0 and ParticleGAN 0.18.0. This backend trains Q/K/V/O on native spatial velocity fields with the joint2 winner (`particle-joint2-r16-v1`: shared-net rank-16 branches and the joint2 comparator critic). `qwen-anima-v2-image` keeps the archived cycle28 paired-form field sessions. The preceding `qwen-anima-v2` lifecycle remains available to replay its original 5D FULL and native RAW. The earlier `qwen` name remains bound to its historical dependency set. Open historical artifacts with their recorded source revisions.
 
 The core owns preparation dispatch, updates, checkpoints, export,
 evaluation and cleanup. The product factory owns native loading/conditioning,

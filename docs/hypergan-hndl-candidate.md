@@ -12,8 +12,8 @@ python -m pip install dist-modern/qwen_image_particle_sliders_modern_candidate-0
 ```
 
 The builder verifies the immutable core revision and every installed runtime
-file against the package lock. The candidate uses core 0.15.2, ParticleGAN
-0.11.1, HNDL 0.10.0 and HyperGAN's pinned graph builder. The installed
+file against the package lock. The candidate uses core 0.18.0, ParticleGAN
+0.18.0, HNDL 0.10.0 and HyperGAN's pinned graph builder. The installed
 candidate also verifies its own source and its dependency imports.
 
 Open new sessions with `ema_decay=None`. Use `selection='raw'` for adapter

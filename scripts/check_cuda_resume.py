@@ -1,4 +1,4 @@
-"""Offline native CPU PG0.17.0 resume proof (historical command name retained)."""
+"""Offline native CPU PG0.18.0 resume proof (historical command name retained)."""
 
 import argparse
 import hashlib

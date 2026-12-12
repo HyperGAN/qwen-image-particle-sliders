@@ -139,6 +139,12 @@ def stage(root, destination, core_wheel=None, *, public_core=False):
         'qwen_image_sliders = ["backend.lock.json", "prompts.json"]': 'qwen_image_sliders = ["*.json", "*.hndl"]',
         '[tool.setuptools.cmdclass]\nbuild_py = "_qwen_build_support.StableBuildPy"\n': "",
     }
+    # The paired image backends belong to the canonical wheel. Keep this
+    # distribution discoverable only through its own HNDL implementations.
+    for group in ("particle_sliders.image_backends", "particle_sliders.inference_backends"):
+        for key, target in document["project"]["entry-points"][group].items():
+            if key != "qwen":
+                changes[f'{key} = "{target}"\n'] = ""
     for before, after in changes.items():
         if source.count(before) != 1:
             raise ValueError("default metadata changed; review the explicit modern profile transformation")

@@ -51,7 +51,7 @@ def require_profile(profile=PROFILE):
     elif profile == CYCLE28_PROFILE:
         from particle_sliders import anima_v2 as module
 
-        releases = ("0.16.2", "0.17.0")
+        releases = ("0.16.2", "0.17.0", "0.18.0")
     else:
         raise ValueError(f"Unknown Qwen paired profile {profile!r}")
     if version("particlegan") not in releases or module.PROFILE != profile:

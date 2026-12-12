@@ -28,9 +28,9 @@ def _shared():
     )
 
     product_sources = isolated_runtime()
-    if version("particle-sliders-core") != "0.15.2":
+    if version("particle-sliders-core") != "0.18.0":
         raise RuntimeError(
-            "Qwen HNDL requires a separate qualified core 0.15.2 environment; keep S081 intact"
+            "Qwen HNDL requires a separate qualified core 0.18.0 environment; keep S081 intact"
         )
     profile = json.loads(files(__package__).joinpath("hypergan-hndl.lock.json").read_text())
     if profile["profile"] != PROFILE or version("particlegan") != profile["particlegan_version"]:

@@ -56,7 +56,7 @@ def test_native_only_restores_selected_values_and_exact_render_without_training(
             training.export_inference(selection="ema")
         packet = training.export_inference(tmp_path / "native.pt", selection="raw")
         assert training.checkpoint()["sha256"] == before
-        assert packet["origin"]["pg_version"] == "0.11.1"
+        assert packet["origin"]["pg_version"] == "0.18.0"
         assert "rows" not in packet["specification"]["configuration"]
         assert "game_signature" not in packet["specification"]["identity"]
         assert set(packet) == {"schema", "specification", "origin", "selection", "network", "sha256"}
@@ -248,4 +248,4 @@ def test_current_hndl_common_rates_reach_actual_optimizer_groups():
         rates = {g["role"]: g["lr"] for g in session.game.opt_g.param_groups}
         assert rates == {"generator": 2e-5, "prior": 2e-5 * 4.0}
         assert all(g["lr"] == 2e-5 * 3.0 for g in session.game.opt_d.param_groups)
-        assert session.game._signature["pg_version"] == "0.11.1"
+        assert session.game._signature["pg_version"] == "0.18.0"
