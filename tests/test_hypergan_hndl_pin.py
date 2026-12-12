@@ -24,7 +24,7 @@ from qwen_image_sliders.tiny import TinyRuntime
 
 def test_exact_recursive_source_and_data_admission():
     profile = json.loads(files("qwen_image_sliders").joinpath("hypergan-hndl.lock.json").read_text())
-    assert profile["core_commit"] == "e61aea24da8bbc427b04c779f0d628afd45303ed"
+    assert profile["core_commit"] == "9700a8efb031fb0f52380578ab9a4ec8e9c1393a"
     assert "concept_slider_core/__init__.py" in profile["core_source_sha256"]
     assert "particle_sliders/LICENSE" in profile["core_source_sha256"]
     _, _, _, identity = _shared()
