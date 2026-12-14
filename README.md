@@ -211,6 +211,69 @@ CPU encoder conditioning followed by CUDA BF16 DiT+VAE experiments. Its source
 and tiny CPU checks do not qualify pretrained execution or learning rates.
 
 
+## Previewing a freshly saved joint2 slider
+
+To review a job from the process that just trained it, call the opt-in helper
+before leaving the training session. Save the usual portable RAW first. The
+helper checks the exported file and every tensor against the current session
+and makes that session inference-only. Save any resume checkpoint before
+this step. The export directory needs space for one temporary session RAW.
+
+```python
+from qwen_image_sliders.preview import load_saved_preview
+
+session.export_inference("gray.pt", selection="raw")
+load_saved_preview(session, "gray.pt")
+for strength in (0.0, 1.0):
+    images = session.render(
+        prompt="a photograph of a red bicycle", seed=14, strength=strength,
+        height=256, width=256, steps=20, output_type="pil",
+    )
+    images[0].save(f"bicycle-{strength}.png")
+```
+
+Use the standard inference entry for another process or a previously saved
+file. For a fresh worker check, the standard reader with this exact saved
+slider reproduced all six RGB outputs byte for byte.
+
+### Local resource check with the slider attached
+
+A single RTX A6000 ran BF16 joint2 with four training pairs, three records
+per six-step trajectory, batch two, gradient checkpointing and 24 updates.
+Each run saved the slider, sampled three previously unseen prompts at
+strength zero and one with 20 denoising steps at 256 × 256, and also
+rendered them with the slider removed. Zero matched the unloaded model
+on all three seeds in each run.
+
+| Replay path | CPU quota | Host cgroup cap | PyTorch cap | First update | Preparation | Fit and save | Replay | Active total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh worker after admission refusal | 2 | 10 GiB | 35 GiB | 172.84 s | 164.87 s | 133.56 s | 176.35 s | 474.78 s |
+| Producing session | 1 | 4 GiB | 33 GiB | 158.38 s | 149.91 s | 143.64 s | 31.93 s | 325.48 s |
+
+First update starts at local launch and overlaps the phase totals. The
+first job saved correctly, then lacked free memory to load a second
+pipeline. Its row adds both processes and excludes the gap between them.
+Reopening took 141.72 s in the fresh process and 4.94 s in the producing
+session. These are separate fits with different host limits. A further
+131.85 s fresh-worker parity check of the second file is separate from
+both totals.
+
+The producing session reserved up to 31,774 MiB during training and
+31,920 MiB during replay. Sampling the process with nvidia-smi saw
+32,250 MiB. The host cgroup hit its cap including reclaimable pages with
+swap disabled and no OOM events. These are local test limits on a larger
+host and GPU. Keep the loader admission checks above, including the
+38 GiB free GPU requirement. Resolution, sequence length and batch size
+can raise both peaks. There is no Modal price or smaller physical card
+qualification in this test.
+
+Average per-pixel channel range fell by 53.63% in the producing session.
+All three images moved toward grayscale. Mean paired CLIP image cosine
+was 0.919. The car changed shape and detail and some red remained in the
+bird. Three images provide a direction check only. The
+[trial record](docs/local-image-boxes.json) includes the seeds, individual
+scores, time breakdown, resource limits and hashes.
+
 ## Opt-in cached fresh initialization
 
 The additional Python API in [FRESH95.md](FRESH95.md) starts a deliberately new
