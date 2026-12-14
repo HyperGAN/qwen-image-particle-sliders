@@ -7,7 +7,6 @@ from statistics import mean
 
 import pytest
 
-
 DATA = json.loads((Path(__file__).parents[1] / "docs/local-image-boxes.json").read_text())
 
 
@@ -54,8 +53,7 @@ def test_paired_trial(t):
         replay = t["external_replay"]
         assert replay["raw_sha256"] == t["raw_sha256"] and replay["elapsed_s"] > 0
         assert replay["pairs"] == [
-            {key: row[key]["pixels_sha256"] for key in ("control", "active")}
-            for row in t["held"]
+            {key: row[key]["pixels_sha256"] for key in ("control", "active")} for row in t["held"]
         ]
 
 

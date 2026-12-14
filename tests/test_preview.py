@@ -24,7 +24,14 @@ def test_preview_reloads_saved_weights_and_matches_a_fresh_session(tmp_path):
             {"neutral": "a blue bowl", "positive": "a shiny blue bowl"},
         ],
     )
-    request = dict(prompt="a yellow vase", height=32, width=32, seed=19, steps=2, output_type="latent")
+    request = {
+        "prompt": "a yellow vase",
+        "height": 32,
+        "width": 32,
+        "seed": 19,
+        "steps": 2,
+        "output_type": "latent",
+    }
     stale, raw = (Path(tmp_path) / name for name in ("stale.pt", "raw.pt"))
     levels = (0.0, 1.0)
     with joint2.BACKEND.open(config) as session:
