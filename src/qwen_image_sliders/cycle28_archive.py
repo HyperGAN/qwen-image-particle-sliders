@@ -1,4 +1,4 @@
-"""Replay reviewed v17 paired RAWs with the v20 engine.
+"""Replay earlier paired RAWs with the current engine.
 
 The stored API and product hashes identify the writer. Only RAW inference uses
 these deltas. The regular loader still checks every field and tensor, and FULL
@@ -8,6 +8,50 @@ resume always requires the original training contract.
 import copy
 
 from .cycle28 import CYCLE28_PROFILE, JOINT2_PROFILE
+
+# Unified v20 RAWs exported by 6ae55c3 with core 9700a8ef.
+_V180 = {
+    ("shared_api", "package_version"): "0.18.0",
+    ("shared_api", "particlegan_version"): "0.18.0",
+    (
+        "shared_api",
+        "sources",
+        "particle_sliders.engine",
+    ): "35f04aba98aca9bfa2a4fdf2f66b40f778d4b2223cb55b1db6681b58a9320458",
+    (
+        "shared_api",
+        "sources",
+        "particle_sliders.initialization",
+    ): "9d6e47ec05787c2a23f287698257a7e713c8484b3534b371e8837a21bd87dfd7",
+    ("product_sources", "cycle28.py"): "a0269630362b84d040393e6f14d48550bac98821d45db23492968424908fb8de",
+    ("product_sources", "train.py"): "d73324ed3de234eedac2a35b4000c74f44060db570cb536e1ad0725126c807f7",
+}
+_V180_CYCLE28 = {
+    **_V180,
+    (
+        "shared_api",
+        "sources",
+        "particle_sliders.anima_v2",
+    ): "f191d94f357b6487f086268df3b79d144e1edcfa90a924627f972a3e8c71f825",
+    (
+        "shared_api",
+        "sources",
+        "particle_sliders.anima_v2_game",
+    ): "a03dac1b293a1a5d79ddc90af73eae90de61d8a952838f243c84ea6c694f527e",
+}
+_V180_JOINT2 = {
+    **_V180,
+    (
+        "shared_api",
+        "sources",
+        "particle_sliders.joint2",
+    ): "dec278a1a330ec123e9f3695cc9a517d681cfb030f0b2acb4738cc7f0ece7dd7",
+    (
+        "shared_api",
+        "sources",
+        "particle_sliders.joint2_game",
+    ): "e92e6eb382c6b0a83b1703513e900781f0bb0cdc5be1d36e3a7831b4b20e4b19",
+}
 
 # Writer on main at 1ffe694. Both profiles use the same v17 engine and host.
 _V17 = {
@@ -62,6 +106,7 @@ _JOINT2 = {
 # f6624c0 predates the default preset change in the legacy training script.
 _PREVIOUS_TRAIN = "65fb179f21b9c38214ff3886f7db0a094b0f852bd96fc2d1f2fdc8145aede369"
 ARCHIVED = (
+    _V180_CYCLE28,
     # e1f889a was cycle28 only and used the earlier shared reference module.
     {
         **_CYCLE28,
@@ -111,6 +156,7 @@ ARCHIVED = (
     },
 )
 _JOINT2_ARCHIVED = (
+    _V180_JOINT2,
     {**_JOINT2, ("product_sources", "train.py"): _PREVIOUS_TRAIN},
     _JOINT2,
 )
