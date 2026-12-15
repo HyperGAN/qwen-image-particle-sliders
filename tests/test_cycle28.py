@@ -305,7 +305,7 @@ def test_archived_paired_identity_accepts_only_the_recorded_drift(profile, relea
     import copy
 
     from qwen_image_sliders import cycle28
-    from qwen_image_sliders.cycle28_archive import ARCHIVED, _JOINT2_ARCHIVED, expected_for
+    from qwen_image_sliders.cycle28_archive import _JOINT2_ARCHIVED, ARCHIVED, expected_for
 
     current = {
         "profile": profile,
