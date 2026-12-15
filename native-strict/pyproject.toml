@@ -10,9 +10,9 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = {file = "LICENSE"}
 dependencies = [
- "qwen-image-particle-sliders @ git+https://github.com/HyperGAN/qwen-image-particle-sliders.git@0a42cdd38975b3811ace916ef0828472fc454c33",
+ "qwen-image-particle-sliders @ git+https://github.com/HyperGAN/qwen-image-particle-sliders.git@6b35a69722e7065f295425c0ed26eee53b32e956",
  "hndl==0.10.0",
- "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@ea6e227fbe63b26b0129390d2589ea6ab1316ee7",
+ "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@872f00cf5535280c3eb54c18cd1ba1f2b01f1922",
  "torch==2.13.0", "torchvision==0.28.0", "transformers==5.17.0", "accelerate==1.15.0",
  "safetensors==0.8.0", "Pillow==13.0.0", "numpy==2.5.4", "huggingface-hub==1.33.0",
  "tokenizers==0.23.3",

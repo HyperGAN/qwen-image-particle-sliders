@@ -21,7 +21,7 @@ def test_default_cli_full_resume_and_native_raw(tmp_path):
     signature = packet["game"]["config"]
     assert (meta["profile"], signature["pg_version"], signature["sigma"], signature["response_scale"]) == (
         "particle-joint2-r16-v1",
-        "0.18.0",
+        "0.18.1",
         0.15,
         1.0,
     )
@@ -278,7 +278,7 @@ def test_current_paired_raw_loads_through_installed_cli(tmp_path, backend_name):
     path = tmp_path / "adapter.safetensors"
     with backend(config.backend).open(config) as session:
         game = session.game
-        assert game.signature["pg_version"] == "0.18.0"
+        assert game.signature["pg_version"] == "0.18.1"
         assert game.recipe.effective_critic_formulation == "unified_v20"
         bank = game.backend.adapter
         save_adapter(path, bank.state_dict(), game.prior.z, cycle28.metadata(game.backend.runtime, bank))
@@ -286,27 +286,37 @@ def test_current_paired_raw_loads_through_installed_cli(tmp_path, backend_name):
     merge_infer.main(
         ["--dummy", "--adapter", str(path), "--prompt", "blue bowl", "--out", str(output), "--steps", "2"]
     )
-    assert read_metadata(path)["shared_api"]["particlegan_version"] == "0.18.0"
+    assert read_metadata(path)["shared_api"]["particlegan_version"] == "0.18.1"
     latents = torch.load(output, weights_only=True)["latents"]
     assert latents.numel() > 0 and torch.isfinite(latents).all()
 
 
-@pytest.mark.parametrize("release", ["0.16.2", "0.17.0"])
-def test_archived_cycle28_identity_accepts_only_the_recorded_drift(release):
+@pytest.mark.parametrize(
+    "profile,release",
+    [
+        ("anima-2b-v2", "0.16.2"),
+        ("anima-2b-v2", "0.17.0"),
+        ("anima-2b-v2", "0.18.0"),
+        ("particle-joint2-r16-v1", "0.17.0"),
+        ("particle-joint2-r16-v1", "0.18.0"),
+    ],
+)
+def test_archived_paired_identity_accepts_only_the_recorded_drift(profile, release):
     import copy
 
     from qwen_image_sliders import cycle28
-    from qwen_image_sliders.cycle28_archive import ARCHIVED, expected_for
+    from qwen_image_sliders.cycle28_archive import _JOINT2_ARCHIVED, ARCHIVED, expected_for
 
     current = {
-        "profile": cycle28.CYCLE28_PROFILE,
-        "shared_api": {"package_version": "0.18.0", "particlegan_version": "0.18.0", "sources": {}},
+        "profile": profile,
+        "shared_api": {"package_version": "0.18.1", "particlegan_version": "0.18.1", "sources": {}},
         "product_sources": {"cycle28.py": "current"},
         "formulation": {"preset": "unified_v20"},
     }
     current["shared_api"]["sources"]["particle_sliders.reference"] = "current"
     stored = copy.deepcopy(current)
-    writer = next(record for record in ARCHIVED if record["shared_api", "particlegan_version"] == release)
+    writers = ARCHIVED if profile == cycle28.CYCLE28_PROFILE else _JOINT2_ARCHIVED
+    writer = next(record for record in writers if record["shared_api", "particlegan_version"] == release)
     for (*parents, leaf), value in writer.items():
         node = stored
         for key in parents:
@@ -323,9 +333,10 @@ def test_archived_cycle28_identity_accepts_only_the_recorded_drift(release):
     other["product_sources"]["cycle28.py"] = "0" * 64
     assert expected_for(current, other) is current
     other = copy.deepcopy(stored)
-    other["formulation"]["preset"] = "unified_v20"
+    other["formulation"]["preset"] = "unified_v17" if release == "0.18.0" else "unified_v20"
     assert expected_for(current, other) is current
-    joint2 = dict(stored, profile=cycle28.JOINT2_PROFILE)
-    assert expected_for(dict(current, profile=cycle28.JOINT2_PROFILE), joint2)["product_sources"] == {
+    other_profile = cycle28.JOINT2_PROFILE if profile == cycle28.CYCLE28_PROFILE else cycle28.CYCLE28_PROFILE
+    other = dict(stored, profile=other_profile)
+    assert expected_for(dict(current, profile=other_profile), other)["product_sources"] == {
         "cycle28.py": "current"
     }
