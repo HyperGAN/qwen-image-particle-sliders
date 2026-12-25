@@ -18,13 +18,13 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: Install CPU runtime and exact source dependencies
         run: |
-          python -m pip install 'torch==2.14.1' 'torchvision==0.29.1' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'torch==2.16.0' 'torchvision==0.29.2' --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e '.[dev,merge]'
       - name: Test actual tiny native API and unit contracts
         run: |
@@ -37,7 +37,7 @@ jobs:
         run: |
           dec9="$RUNNER_TEMP/dec9"
           python -m venv "$dec9"
-          "$dec9/bin/pip" install 'torch==2.14.1' 'torchvision==0.29.1' --index-url https://download.pytorch.org/whl/cpu
+          "$dec9/bin/pip" install 'torch==2.16.0' 'torchvision==0.29.2' --index-url https://download.pytorch.org/whl/cpu
           "$dec9/bin/pip" install 'qwen-image-particle-sliders @ git+https://github.com/HyperGAN/qwen-image-particle-sliders.git@e1f889a8d98bfedc89a87cb537edab8c6e1bcea3'
           "$dec9/bin/qwen-slider-train" --dummy --profile anima-2b-v2 --steps 2 --outdir "$dec9/raw"
           "$dec9/bin/qwen-slider-infer" --dummy --adapter "$dec9/raw/adapter.safetensors" --prompt 'A ceramic cup.' --out "$dec9/dec9.pt"
@@ -67,7 +67,7 @@ jobs:
           python -I -B scripts/check_cached_scoped_installed.py --fixture "$GITHUB_WORKSPACE/tests/test_cached_scoped.py" --work "$RUNNER_TEMP/qwen-scoped-installed"
       - name: Retain installed-wheel opt-in software results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qwen-scoped-installed-software-${{ matrix.python }}
           path: ${{ runner.temp }}/qwen-scoped-installed/reports
