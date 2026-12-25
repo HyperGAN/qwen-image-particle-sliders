@@ -66,7 +66,7 @@ Diffusers source pins):
 python -m venv .venv
 source .venv/bin/activate
 # CPU validation; use your selected CUDA wheel index for real model work.
-python -m pip install 'torch==2.14.1' 'torchvision==0.29.1' --index-url https://download.pytorch.org/whl/cpu
+python -m pip install 'torch==2.16.0' 'torchvision==0.29.2' --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -e '.[dev]'
 ```
 
