@@ -26,7 +26,17 @@ PROTOCOL = {
 
 
 def lock():
-    return json.loads(files(__package__).joinpath("backend.lock.json").read_text())
+    # Native checkpoints bind the entire original model manifest by SHA-256.
+    # Keep its bytes stable while pinning the installed engine independently.
+    package = files(__package__)
+    manifest = package.joinpath("backend.lock.json").read_bytes()
+    installed = json.loads(package.joinpath("installed-core.json").read_bytes())
+    if hashlib.sha256(manifest).hexdigest() != installed["manifest_sha256"]:
+        raise ValueError("Qwen runtime pin does not match the frozen model manifest")
+    pins = json.loads(manifest)
+    pins["core"]["commit"] = installed["commit"]
+    pins["core"]["source_sha256"].update(installed["source_sha256"])
+    return pins
 
 
 def canonical(data):

@@ -97,6 +97,12 @@ def _recover(argv, outdir, checkpoint, state, owner):
         recovered = {"metadata": metadata, "last": last, "first_logged_step": first}
         if published == completed and receipt != recovered:
             raise ValueError("Existing receipt differs from the completed Qwen checkpoint.")
+        if "export_policy" in state["run_config"]:
+            from particle_sliders.export_v2 import verify_receipt, write_receipt
+
+            calibration = verify_receipt(stage / raw.name)
+            if calibration["completed_steps"] != completed:
+                raise ValueError("Recovered Qwen export does not match the completed step.")
         for destination in (raw, sidecar):
             staged = stage / destination.name
             if destination.is_file() and file_digest(destination) == file_digest(staged):
@@ -104,6 +110,10 @@ def _recover(argv, outdir, checkpoint, state, owner):
             with staged.open("rb") as stream:
                 os.fsync(stream.fileno())
             os.replace(staged, destination)
+        if "export_policy" in state["run_config"]:
+            # The retained FULL need not serialize to the same bytes as its temporary copy.
+            calibration.pop("sha256")
+            write_receipt(raw, dict(calibration, full_sha256=file_digest(checkpoint)))
         if receipt != recovered:
             atomic_json(receipt_path, recovered)
 
@@ -135,7 +145,14 @@ def main(argv=None):
     checkpoint = args.outdir / "training.pt"
     if args.resume is not None and checkpoint.is_file() and args.resume.is_file():
         with WeakFileLock(args.outdir / ".qwen-training.lock", timeout=1):
-            for name in ("training.pt", "train.jsonl", "adapter.safetensors", "adapter.json", "run.json"):
+            for name in (
+                "training.pt",
+                "train.jsonl",
+                "adapter.safetensors",
+                "adapter.json",
+                "run.json",
+                "adapter.safetensors.export-v2.json",
+            ):
                 path = args.outdir / name
                 if path.is_symlink() or (path.exists() and not path.is_file()):
                     raise ValueError("Training artifacts in the output directory must be regular files.")

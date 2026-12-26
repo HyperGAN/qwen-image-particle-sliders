@@ -37,11 +37,13 @@ def test_stable_wheel_excludes_modern_runtime_and_dirty_build_artifacts(tmp_path
         assert "qwen_image_sliders/cycle28_train.py" in names
         assert "qwen_image_sliders/adaptive_inference.py" in names
         assert "qwen_image_sliders/backend.lock.json" in names
+        assert "qwen_image_sliders/installed-core.json" in names
+        assert "qwen_image_sliders/delivery.py" in names
         (meta,) = [name for name in names if name.endswith(".dist-info/METADATA")]
         metadata = BytesParser().parsebytes(archive.read(meta))
         assert metadata["Name"] == "qwen-image-particle-sliders" and metadata["Version"] == "0.3.1"
         (core,) = [
             value for value in metadata.get_all("Requires-Dist") if value.startswith("particle-sliders-core")
         ]
-        assert "9e3a89867cf98109c0cc8e8ef7800449697bfdd9" in core
+        assert "0fcc428add5f94378cf57e7170c682d20b814b50" in core
         assert "particlegan==0.18.1" in metadata.get_all("Requires-Dist")

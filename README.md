@@ -213,17 +213,21 @@ and tiny CPU checks do not qualify pretrained execution or learning rates.
 
 ## Previewing a freshly saved joint2 slider
 
-To review a job from the process that just trained it, call the opt-in helper
-before leaving the training session. Save the usual portable RAW first. The
-helper checks the exported file and every tensor against the current session
-and makes that session inference-only. Save any resume checkpoint before
-this step. The export directory needs space for one temporary session RAW.
+Fresh `qwen-slider-train` fits apply Export v2 to `adapter.safetensors` and
+write `adapter.safetensors.export-v2.json` with its SHA-256, FULL digest and
+calibration result. Preserve both files for inference. A continuation uses
+the unmodified weights in `training.pt` and keeps its recorded export policy.
+
+To review a native session before closing it, use the helper below. It saves
+the FULL first, calibrates once on the frozen training velocities, verifies
+every portable RAW tensor and makes the session inference-only. The export
+directory needs space for one temporary session RAW. Keep the adjacent
+`.export-policy.json` when resuming the session FULL.
 
 ```python
-from qwen_image_sliders.preview import load_saved_preview
+from qwen_image_sliders.preview import export_and_preview
 
-session.export_inference("gray.pt", selection="raw")
-load_saved_preview(session, "gray.pt")
+export_and_preview(session, "gray.pt", checkpoint="gray-full.pt")
 for strength in (0.0, 1.0):
     images = session.render(
         prompt="a photograph of a red bicycle", seed=14, strength=strength,
@@ -233,11 +237,11 @@ for strength in (0.0, 1.0):
 ```
 
 Use the standard inference entry for another process or a previously saved
-file. For a fresh worker check, the standard reader with this exact saved
-slider reproduced all six RGB outputs byte for byte.
+file. The calibrated path has a CPU fixture comparing preview and reload.
 
-### Local resource check with the slider attached
+### Earlier local resource check before Export v2
 
+The original RAW preview and a fresh worker reproduced all six RGB outputs byte for byte.
 A single RTX A6000 ran BF16 joint2 with four training pairs, three records
 per six-step trajectory, batch two, gradient checkpointing and 24 updates.
 Each run saved the slider, sampled three previously unseen prompts at

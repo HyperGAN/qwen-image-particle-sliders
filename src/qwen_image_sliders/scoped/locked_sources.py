@@ -18,8 +18,8 @@ ORIGINAL = {
         "sha256": "4eae2164747742b9a13d3327319b5b269b5f94dce2eee9856cad7e3b903faab0",
     },
     "contracts.py": {
-        "bytes": 3190,
-        "sha256": "611e9de6358db8209f2e8c5708bd137bac1415967a4b3011e5a66d1e4f8b869c",
+        "bytes": 3770,
+        "sha256": "59dfdfb8e4f18c620619eecb3b01db0f1d1b32ae5ad69171566d3fb8be41afde",
     },
     "core_profile.py": {
         "bytes": 1387,
@@ -33,6 +33,10 @@ ORIGINAL = {
     "inference.py": {
         "bytes": 6567,
         "sha256": "491f085fb915e3edfb5d2d795e8283fdb73596e65ac2e2763a08445a4fb7c0eb",
+    },
+    "installed-core.json": {
+        "bytes": 1053,
+        "sha256": "f1abbf3a14ba67e8032355a72026591afdde4333e723720eb39db208fa6bb7d0",
     },
     "learning_rates.py": {
         "bytes": 1068,
