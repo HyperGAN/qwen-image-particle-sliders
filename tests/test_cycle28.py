@@ -43,7 +43,9 @@ def test_default_cli_full_resume_and_native_raw(tmp_path):
     # A terminal FULL repairs missing delivery proof without replaying updates.
     (tmp_path / "fit/adapter.safetensors.export-v2.json").unlink()
     with pytest.raises(FileNotFoundError, match="export-v2"):
-        merge_infer.main(["--dummy", "--adapter", str(raw), "--prompt", "cup", "--out", str(tmp_path / "bad.pt")])
+        merge_infer.main(
+            ["--dummy", "--adapter", str(raw), "--prompt", "cup", "--out", str(tmp_path / "bad.pt")]
+        )
     train_cli.main([*common, "--resume", str(full)])
     assert verify_receipt(raw) == receipt
     assert tuple(load_file(str(raw))["particles"].shape) == (256, 4)

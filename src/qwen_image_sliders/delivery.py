@@ -17,15 +17,13 @@ def delivery_weights(binding, options):
     groups = [row["neutral"] for row in options["rows"] for _ in range(options.get("records_per_pair", 2))]
     game = binding.game
     # The flat optimizer ParameterList shares the hooked Bank's actual leaves.
-    return export_weights(
-        game, adapter=game.backend.adapter, groups=groups, observation=binding.observation
-    )
+    return export_weights(game, adapter=game.backend.adapter, groups=groups, observation=binding.observation)
 
 
 def write_delivery(binding, meta, config, outdir, resume, stop):
     game = binding.game
     config = dict(config, export_policy=EXPORT_V2, delivery_source_sha256=file_digest(__file__))
-    identity = dict(schema="qwen-native-engine-training-v1", metadata=meta, run_config=config)
+    identity = {"schema": "qwen-native-engine-training-v1", "metadata": meta, "run_config": config}
     full, raw = outdir / "training.pt", outdir / "adapter.safetensors"
     proof = outdir / "adapter.safetensors.export-v2.json"
     outdir.mkdir(parents=True, exist_ok=True)
@@ -72,4 +70,4 @@ def write_delivery(binding, meta, config, outdir, resume, stop):
         with delivery_weights(binding, config) as receipt:
             save_adapter(raw, game.backend.adapter.state_dict(), game.backend.particles, exported)
         write_receipt(raw, dict(receipt, full_sha256=file_digest(full), completed_steps=game.completed_steps))
-        atomic_json(outdir / "run.json", dict(metadata=exported, last=stats, first_logged_step=first))
+        atomic_json(outdir / "run.json", {"metadata": exported, "last": stats, "first_logged_step": first})

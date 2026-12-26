@@ -145,8 +145,14 @@ def main(argv=None):
     checkpoint = args.outdir / "training.pt"
     if args.resume is not None and checkpoint.is_file() and args.resume.is_file():
         with WeakFileLock(args.outdir / ".qwen-training.lock", timeout=1):
-            for name in ("training.pt", "train.jsonl", "adapter.safetensors", "adapter.json", "run.json",
-                         "adapter.safetensors.export-v2.json"):
+            for name in (
+                "training.pt",
+                "train.jsonl",
+                "adapter.safetensors",
+                "adapter.json",
+                "run.json",
+                "adapter.safetensors.export-v2.json",
+            ):
                 path = args.outdir / name
                 if path.is_symlink() or (path.exists() and not path.is_file()):
                     raise ValueError("Training artifacts in the output directory must be regular files.")

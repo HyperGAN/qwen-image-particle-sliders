@@ -88,7 +88,9 @@ def main(argv=None):
             raise ValueError("Unknown Qwen training field in FULL checkpoint")
     lifecycle.validate(opts)
     cycle28.require_profile(profile)
-    deliver = profile == cycle28.JOINT2_PROFILE if previous is None else "export_policy" in previous["run_config"]
+    deliver = (
+        profile == cycle28.JOINT2_PROFILE if previous is None else "export_policy" in previous["run_config"]
+    )
     if deliver:
         from .core_profile import require_current_core
         from .delivery import write_delivery

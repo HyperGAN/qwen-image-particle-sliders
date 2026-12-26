@@ -136,8 +136,7 @@ def stage(root, destination, core_wheel=None, *, public_core=False):
         'qwen-slider-infer = "qwen_image_sliders.merge_infer:main"\n': "",
         'qwen = "qwen_image_sliders.lifecycle:BACKEND"': 'qwen-hndl = "qwen_image_sliders.hypergan_hndl_lifecycle:BACKEND"',
         'qwen = "qwen_image_sliders.inference:INFERENCE_BACKEND"': 'qwen-hndl = "qwen_image_sliders.hypergan_hndl_inference:INFERENCE_BACKEND"',
-        'qwen_image_sliders = ["backend.lock.json", "installed-core.json", "prompts.json"]':
-            'qwen_image_sliders = ["*.json", "*.hndl"]',
+        'qwen_image_sliders = ["backend.lock.json", "installed-core.json", "prompts.json"]': 'qwen_image_sliders = ["*.json", "*.hndl"]',
         '[tool.setuptools.cmdclass]\nbuild_py = "_qwen_build_support.StableBuildPy"\n': "",
     }
     # The paired image backends belong to the canonical wheel. Keep this
