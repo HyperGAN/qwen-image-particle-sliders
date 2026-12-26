@@ -1,4 +1,4 @@
-"""Refresh canonical locks from the exact installed public core/PG release.
+"""Refresh the canonical delivery runtime from the exact installed public core/PG release.
 
 Historical cohort locks and the isolated HyperGAN/HNDL candidate are immutable.
 """
@@ -31,32 +31,23 @@ def main():
     if metadata.version("particlegan") != "0.18.1":
         raise ValueError("install released ParticleGAN0.18.1 first")
     root = Path(__file__).resolve().parents[1]
-    document = json.loads((root / "backend.lock.json").read_text())
-    for key in ("wheel_sha256", "sdist_sha256", "canonical_receipt_sha256"):
-        document["core"].pop(key, None)
-    document["core"].update(
-        commit=args.core_commit,
-        version=core.version,
-        source_sha256=closure("particle_sliders") | closure("concept_slider_core"),
-        source_map_scope="all installed non-cache core package source/data files",
-        qualification="canonical native engine source cohort; CPU fixture qualification only",
-    )
-    release = json.loads(Path(core.locate_file("particle_sliders/engine_release.json")).read_text())
-    document["diffusers"]["qualification"] = "Installed CPU qualification on ParticleGAN 0.18.1"
-    document["particlegan"].update(
-        commit=release["source_commit"],
-        version=release["version"],
-        wheel_sha256=release["wheel_sha256"],
-        source_profile=release["source_profile"],
-        source_sha256=closure("particlegan"),
-        role="exact released core dependency; native spatial image domain, no source overlay",
-    )
-    document["historical_environment"] = (
-        "https://github.com/HyperGAN/qwen-image-particle-sliders/blob/7ea24d2072324bb707e0f7ceb6e5f30d048dff19/docs/cohorts/qwen-core081.lock.json"
-    )
-    text = json.dumps(document, indent=2) + "\n"
-    for path in (root / "backend.lock.json", root / "src/qwen_image_sliders/backend.lock.json"):
-        path.write_text(text)
+    package = root / "src/qwen_image_sliders"
+    manifest = (root / "backend.lock.json").read_bytes()
+    if (package / "backend.lock.json").read_bytes() != manifest:
+        raise ValueError("packaged Qwen model manifest differs")
+    document = json.loads(manifest)
+    if document["particlegan"]["source_sha256"] != closure("particlegan"):
+        raise ValueError("delivery must retain the recorded ParticleGAN release")
+    original = document["core"]["source_sha256"]
+    sources = closure("particle_sliders") | closure("concept_slider_core")
+    if original.keys() - sources.keys():
+        raise ValueError("delivery pin cannot remove files from the recorded engine")
+    delivery = {
+        "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+        "commit": args.core_commit,
+        "source_sha256": {k: v for k, v in sorted(sources.items()) if original.get(k) != v},
+    }
+    (package / "installed-core.json").write_text(json.dumps(delivery, indent=2) + "\n")
 
 
 if __name__ == "__main__":

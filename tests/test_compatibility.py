@@ -12,6 +12,8 @@ from qwen_image_sliders.core_profile import require_current_core
 
 def test_installed_shared_sources_match_the_entire_locked_cohort():
     pins = lock()
+    assert pins["core"]["commit"] == "0fcc428add5f94378cf57e7170c682d20b814b50"
+    assert "particle_sliders/export_v2.py" in pins["core"]["source_sha256"]
     assert version("particle-sliders-core") == pins["core"]["version"] == "0.18.1"
     assert version("particlegan") == pins["particlegan"]["version"] == "0.18.1"
     core = distribution("particle-sliders-core")

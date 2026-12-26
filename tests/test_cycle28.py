@@ -1,6 +1,7 @@
 """CPU native QwenImage21 fixture with the same paired teacher capture as full weights."""
 
 import json
+from hashlib import sha256
 
 import pytest
 import torch
@@ -11,6 +12,8 @@ from qwen_image_sliders.checkpoint import read_metadata
 
 
 def test_default_cli_full_resume_and_native_raw(tmp_path):
+    from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+
     torch.set_num_threads(1)
     common = ["--dummy", "--seed", "17", "--steps", "2", "--outdir", str(tmp_path / "fit")]
     assert train_cli.main([*common, "--stop-after", "1"]) is None
@@ -29,10 +32,20 @@ def test_default_cli_full_resume_and_native_raw(tmp_path):
     assert meta["formulation"]["critic"] == "joint2" and meta["formulation"]["shared_net"]
     assert meta["protocol"]["engine"] == "particle_sliders.joint2_game.Joint2Game"
     assert packet["run_config"]["training_field"] == "native-single-image-BCHW-v1"
+    assert packet["run_config"]["export_policy"] == EXPORT_V2
     assert len(signature["response_shape"]) == 3
     assert [json.loads(x)["step"] for x in (tmp_path / "fit/train.jsonl").read_text().splitlines()] == [1, 2]
     raw = tmp_path / "fit/adapter.safetensors"
     assert read_metadata(raw)["training"]["completed_steps"] == 2
+    assert read_metadata(raw)["training"]["export_policy"] == EXPORT_V2
+    receipt = verify_receipt(raw)
+    assert receipt["completed_steps"] == 2 and receipt["full_sha256"] == sha256(full.read_bytes()).hexdigest()
+    # A terminal FULL repairs missing delivery proof without replaying updates.
+    (tmp_path / "fit/adapter.safetensors.export-v2.json").unlink()
+    with pytest.raises(FileNotFoundError, match="export-v2"):
+        merge_infer.main(["--dummy", "--adapter", str(raw), "--prompt", "cup", "--out", str(tmp_path / "bad.pt")])
+    train_cli.main([*common, "--resume", str(full)])
+    assert verify_receipt(raw) == receipt
     assert tuple(load_file(str(raw))["particles"].shape) == (256, 4)
     latents = []
     for name, strength in [("off", "0"), ("on", "1"), ("repeat", "1")]:
@@ -247,6 +260,8 @@ def test_pre_field_cycle28_cli_full_and_raw_keep_original_reader(tmp_path):
     assert train_cli.main(cli) is None
     packet = torch.load(saved / "training.pt", weights_only=True)
     assert "training_field" not in packet["run_config"]
+    assert "export_policy" not in packet["run_config"]
+    assert not (saved / "adapter.safetensors.export-v2.json").exists()
     assert len(packet["game"]["config"]["response_shape"]) == 4
     assert expected.keys() == packet["game"]["network"].keys()
     assert all(torch.equal(value, packet["game"]["network"][key]) for key, value in expected.items())

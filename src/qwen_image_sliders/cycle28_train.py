@@ -88,6 +88,14 @@ def main(argv=None):
             raise ValueError("Unknown Qwen training field in FULL checkpoint")
     lifecycle.validate(opts)
     cycle28.require_profile(profile)
+    deliver = profile == cycle28.JOINT2_PROFILE if previous is None else "export_policy" in previous["run_config"]
+    if deliver:
+        from .core_profile import require_current_core
+        from .delivery import write_delivery
+
+        if profile != cycle28.JOINT2_PROFILE:
+            raise ValueError("Qwen Export v2 requires the joint2 image profile")
+        require_current_core()
     _existing_output(args.outdir, args.resume)
     runtime = (
         None
@@ -107,8 +115,10 @@ def main(argv=None):
         config = dict(opts, recipe_overrides=lifecycle.rates(opts), initialization=init)
         if lifecycle is not cycle28_lifecycle:
             config["training_field"] = cycle28_field.FIELD
-        _write_training(
-            game, meta, config, args.outdir, args.resume, min(opts["steps"], args.stop_after or opts["steps"])
-        )
+        stop = min(opts["steps"], args.stop_after or opts["steps"])
+        if deliver:
+            write_delivery(binding, meta, config, args.outdir, args.resume, stop)
+        else:
+            _write_training(game, meta, config, args.outdir, args.resume, stop)
     finally:
         binding.close()

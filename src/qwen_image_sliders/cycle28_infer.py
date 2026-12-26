@@ -22,6 +22,12 @@ def infer(
     profile = meta.get("profile")
     if profile not in cycle28.PROFILES or meta["protocol"] != cycle28.PROTOCOLS[profile]:
         raise ValueError("adapter protocol differs from this backend")
+    if "export_policy" in meta.get("training", {}):
+        from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+
+        if meta["training"]["export_policy"] != EXPORT_V2 or profile != cycle28.JOINT2_PROFILE:
+            raise ValueError("Unknown Qwen export policy")
+        verify_receipt(adapter)
     bank = cycle28.Bank(runtime.model, profile).to(runtime.device)
     particles = torch.empty(bank.particle_shape, device=runtime.device)
     try:

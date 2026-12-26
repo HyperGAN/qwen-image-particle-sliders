@@ -1,0 +1,14 @@
+{
+  "manifest_sha256": "dbf90b90fafb74d98a9bc627d3fd975ee7da2cae5ec576108178b214416f35ed",
+  "commit": "0fcc428add5f94378cf57e7170c682d20b814b50",
+  "source_sha256": {
+    "particle_sliders/execution/cli.py": "a86a8ac6200c26ac30410a3ed9d9b84923682f45fca063bb335bda2dd53a788e",
+    "particle_sliders/execution/local.py": "112567d83bd3374c90660297366faa7fe18d962d0ad443f33cad566af50486d9",
+    "particle_sliders/execution/request.py": "b0fa097a73ca62f66550e35fb789dd08590ea2243337b4ad4ca74f017cb04caf",
+    "particle_sliders/execution/session_worker.py": "e01e1ebee870978e363095d5d2b581e679a88fb7cc12a6c17d900c44e889c31c",
+    "particle_sliders/export_receipt.py": "1a98470220ee42197d29764574cad5b2e811f9b201eee4d65229c15b28a0955d",
+    "particle_sliders/export_v2.py": "7c65140c04f3604631a616fd08bc973cd079aa1fd2afcf804b21c1c3d9fbc84a",
+    "particle_sliders/isolation.py": "3d679b2cf02b902db7fa7bf36749b9382fcc4b18d6220cc56a3b001dd07db5a8",
+    "particle_sliders/session_cli.py": "31c07fadb87b21ae44ae16ed3618c615973e9c3ac28c5226ff0e2d90d1ab37e6"
+  }
+}
