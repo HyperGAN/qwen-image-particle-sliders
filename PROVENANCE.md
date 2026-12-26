@@ -8,6 +8,11 @@ original pins for older artifacts. The packaged and repository copies of
 manifest by SHA-256 and lists the added and changed core files. The source
 guard verifies the complete installed inventory against the combined lock.
 
+The installed scoped owner also pins both the lock reader and the delivery
+inventory. The native model manifest, training implementation and source
+verification code are unchanged. Use the [preceding installed owner](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/a2b2170aeb1dbc386d86027a5b78244dacd1c91e)
+with its own dependencies to resume artifacts bound to that earlier source closure.
+
 | Source | Pin | Role / license |
 |---|---|---|
 | HyperGAN/particle-sliders | `0fcc428add5f94378cf57e7170c682d20b814b50` | Canonical shared core 0.18.1, MIT |

@@ -81,3 +81,14 @@ def test_modern_binding_refuses_supported_environment_before_model_access():
 
         with pytest.raises(RuntimeError, match="separate environment without the stable distribution"):
             build_game(None, [])
+
+
+def test_scoped_owner_pins_delivery_inventory_and_loader():
+    from importlib.resources import files
+
+    from qwen_image_sliders.scoped.locked_sources import ORIGINAL
+
+    root = files("qwen_image_sliders")
+    for name in ("backend.lock.json", "contracts.py", "installed-core.json"):
+        path = root.joinpath(name)
+        assert ORIGINAL[name] == {"bytes": len(path.read_bytes()), "sha256": file_digest(path)}
