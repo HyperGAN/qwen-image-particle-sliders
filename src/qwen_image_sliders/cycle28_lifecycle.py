@@ -16,10 +16,10 @@ def validate(options, *, profile=cycle28.CYCLE28_PROFILE):
         raise ValueError("Unknown Qwen training option")
     critic_kind = cycle28.CRITICS[profile]
     if (
-        options.get("preset", "unified_v17") != "unified_v17"
+        options.get("preset", "unified_v20") != "unified_v20"
         or options.get("critic_kind", critic_kind) != critic_kind
     ):
-        raise ValueError(f"{profile} uses unified_v17 and its {critic_kind} critic")
+        raise ValueError(f"{profile} uses unified_v20 and its {critic_kind} critic")
     from particle_sliders.weight_policy import require_no_weight_ema
 
     require_no_weight_ema(options.get("ema_decay"))

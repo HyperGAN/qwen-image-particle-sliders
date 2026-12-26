@@ -1,8 +1,13 @@
 > **Historical output-only profile memory planning:** training **108 GiB VRAM / 32 GiB host RAM** (512×512, B=2, BF16 frozen; FP32 routed adapter/critic); sampling **52 GiB VRAM / 32 GiB host RAM** (512×512). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
 
-> Fresh `qwen-slider-train` uses **particle-joint2-r16-v1**, the current leaderboard winner, on Particle Sliders Core 0.17.0, ParticleGAN 0.17.0 and the stock unified_v17 objective. One shared 256×4 cloud and one shared width-384 mixing net drive rank-16 branches (alpha 8, zero-initialized up) on every block's Q/K/V/O projections. The joint2 critic reads each native position's [candidate, target, neutral] triplet in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero (sigma 0.15, response scale 1). Qwen supplies native VAE velocities as `[B,C,1,H,W]`. The trainer removes only the singleton frame axis for target, neutral and student, giving the stock image penalty `[B,C,H,W]`. We verified two CPU updates, FULL continuation and RAW latent replay on a tiny QwenImage21 transformer initialized from random weights; that check predates the joint2 port and used the cycle28 profile. Pretrained effect quality and memory remain unmeasured.
+> Fresh `qwen-slider-train` uses **particle-joint2-r16-v1**, the current leaderboard winner, on Particle Sliders Core 0.18.1, ParticleGAN 0.18.1 and the stock unified_v20 objective. One shared 256×4 cloud and one shared width-384 mixing net drive rank-16 branches (alpha 8, zero-initialized up) on every block's Q/K/V/O projections. The joint2 critic reads each native position's [candidate, target, neutral] triplet in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero (sigma 0.15, response scale 1). Qwen supplies native VAE velocities as `[B,C,1,H,W]`. The trainer removes only the singleton frame axis for target, neutral and student, giving the stock image penalty `[B,C,H,W]`. We verified two CPU updates, FULL continuation and RAW latent replay on a tiny QwenImage21 transformer initialized from random weights; that check predates the joint2 port and used the cycle28 profile. Pretrained effect quality and memory remain unmeasured.
 
-Use lifecycle backend `qwen-joint2-image` for new jobs. `qwen-anima-v2-image` and `--profile anima-2b-v2` keep the archived cycle28 recipe. FULL checkpoints and RAW exports record the source digests of the product files that built them, so an archived cycle28 FULL resumes, and its RAW replays, with the product revision that wrote it. Merging joint2 adapters is not supported yet; each slider owns its own shared mixing net. The previous `qwen` lifecycle, native `--profile legacy` and old RAW/FULL keep their original core and PG 0.16.0 environment. FULL resume and single RAW inference read the saved profile. The preceding Anima V2 lifecycle `qwen-anima-v2` retains its original five-dimensional FULL/RAW readers. Use [the 0.16.2 product revision](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/92e5c59027edec1a894abb432b94fd40f619b3c4) to resume FULL checkpoints or replay source-bound CLI RAW adapters from that release. The older five-dimensional route failed above 8,192 coordinates. The corrected field completed a stock update on 9,248 coordinates from a 544×544 random-weight fixture. To reproduce a historical environment, install [the previous product revision](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/75d9fb44f442f64cc620eb30acf4ca0c39e85b50) in a separate environment.
+Use the `qwen-joint2-image` lifecycle for new jobs. The `qwen-anima-v2-image` lifecycle and `--profile anima-2b-v2` select the archived cycle28 recipe. Each Joint2 slider owns its shared mixing network and must be used individually.
+
+- **RAW inference** reads the saved profile. The current CLI accepts the exact [0.16.2 cycle28 writer](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/92e5c59027edec1a894abb432b94fd40f619b3c4) and reviewed 0.17.0 cycle28 and Joint2 writers. The product and shared source hashes, formulation, model identity, target list and tensor checks still apply.
+- **FULL resume** requires the producing revision and dependency pins. Keep the original core and ParticleGAN 0.16.0 environment for the previous `qwen` lifecycle, native `--profile legacy` and corresponding RAW/FULL files. The preceding Anima V2 lifecycle `qwen-anima-v2` retains its original five-dimensional FULL/RAW readers.
+
+The older five-dimensional route failed above 8,192 coordinates. The corrected field completed a stock update on 9,248 coordinates from a 544×544 random-weight fixture. To reproduce a historical environment, install [the previous product revision](https://github.com/HyperGAN/qwen-image-particle-sliders/tree/75d9fb44f442f64cc620eb30acf4ca0c39e85b50) in a separate environment.
 
 For the common session/CLI interface, see [LIFECYCLE.md](LIFECYCLE.md).
 The scoped RAW inference owner supports [scheduled strength](SCOPED.md#scheduled-strength)
@@ -61,7 +66,7 @@ Diffusers source pins):
 python -m venv .venv
 source .venv/bin/activate
 # CPU validation; use your selected CUDA wheel index for real model work.
-python -m pip install 'torch==2.14.1' 'torchvision==0.29.1' --index-url https://download.pytorch.org/whl/cpu
+python -m pip install 'torch==2.16.0' 'torchvision==0.29.2' --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -e '.[dev]'
 ```
 
@@ -143,7 +148,7 @@ CFG=1 with KV caching disabled. Native packing uses unpatched 64-channel latents
 model time is scheduler time/1000, and dynamic timestep shifting follows the pinned
 scheduler. Teachers are captured on CPU with at most 128 retained records. The shared game
 uses native `[1,C,1,H,W]` response fields and balanced row sampling; its batch must
-be at least two. Fresh training uses ParticleGAN’s stock unified_v17 with the joint2 comparator critic; archived cycle28 runs used the paired-form critic. `--g-lr` overrides the recipe base learning rate, including derived critic/prior rates. The historical `--profile legacy` in its pinned environment also supported `bispf`, `bispf_optimized` and an optional HNDL critic.
+be at least two. Fresh training uses ParticleGAN’s stock unified_v20 with the joint2 comparator critic; archived cycle28 runs used the paired-form critic. `--g-lr` overrides the recipe base learning rate, including derived critic/prior rates. The historical `--profile legacy` in its pinned environment also supported `bispf`, `bispf_optimized` and an optional HNDL critic.
 See [FORMULATION.md](FORMULATION.md) for the native response and shared game contract.
 
 `train.jsonl` can be tailed. `adapter.safetensors` and its JSON sidecar contain the
@@ -205,6 +210,69 @@ A separate [strict staged native candidate](native-strict/README.md) prepares
 CPU encoder conditioning followed by CUDA BF16 DiT+VAE experiments. Its source
 and tiny CPU checks do not qualify pretrained execution or learning rates.
 
+
+## Previewing a freshly saved joint2 slider
+
+To review a job from the process that just trained it, call the opt-in helper
+before leaving the training session. Save the usual portable RAW first. The
+helper checks the exported file and every tensor against the current session
+and makes that session inference-only. Save any resume checkpoint before
+this step. The export directory needs space for one temporary session RAW.
+
+```python
+from qwen_image_sliders.preview import load_saved_preview
+
+session.export_inference("gray.pt", selection="raw")
+load_saved_preview(session, "gray.pt")
+for strength in (0.0, 1.0):
+    images = session.render(
+        prompt="a photograph of a red bicycle", seed=14, strength=strength,
+        height=256, width=256, steps=20, output_type="pil",
+    )
+    images[0].save(f"bicycle-{strength}.png")
+```
+
+Use the standard inference entry for another process or a previously saved
+file. For a fresh worker check, the standard reader with this exact saved
+slider reproduced all six RGB outputs byte for byte.
+
+### Local resource check with the slider attached
+
+A single RTX A6000 ran BF16 joint2 with four training pairs, three records
+per six-step trajectory, batch two, gradient checkpointing and 24 updates.
+Each run saved the slider, sampled three previously unseen prompts at
+strength zero and one with 20 denoising steps at 256 × 256, and also
+rendered them with the slider removed. Zero matched the unloaded model
+on all three seeds in each run.
+
+| Replay path | CPU quota | Host cgroup cap | PyTorch cap | First update | Preparation | Fit and save | Replay | Active total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh worker after admission refusal | 2 | 10 GiB | 35 GiB | 172.84 s | 164.87 s | 133.56 s | 176.35 s | 474.78 s |
+| Producing session | 1 | 4 GiB | 33 GiB | 158.38 s | 149.91 s | 143.64 s | 31.93 s | 325.48 s |
+
+First update starts at local launch and overlaps the phase totals. The
+first job saved correctly, then lacked free memory to load a second
+pipeline. Its row adds both processes and excludes the gap between them.
+Reopening took 141.72 s in the fresh process and 4.94 s in the producing
+session. These are separate fits with different host limits. A further
+131.85 s fresh-worker parity check of the second file is separate from
+both totals.
+
+The producing session reserved up to 31,774 MiB during training and
+31,920 MiB during replay. Sampling the process with nvidia-smi saw
+32,250 MiB. The host cgroup hit its cap including reclaimable pages with
+swap disabled and no OOM events. These are local test limits on a larger
+host and GPU. Keep the loader admission checks above, including the
+38 GiB free GPU requirement. Resolution, sequence length and batch size
+can raise both peaks. There is no Modal price or smaller physical card
+qualification in this test.
+
+Average per-pixel channel range fell by 53.63% in the producing session.
+All three images moved toward grayscale. Mean paired CLIP image cosine
+was 0.919. The car changed shape and detail and some red remained in the
+bird. Three images provide a direction check only. The
+[trial record](docs/local-image-boxes.json) includes the seeds, individual
+scores, time breakdown, resource limits and hashes.
 
 ## Opt-in cached fresh initialization
 

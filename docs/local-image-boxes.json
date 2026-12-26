@@ -1,0 +1,304 @@
+{
+  "schema": "particle-slider-local-image-v1",
+  "model": "qwen-image",
+  "revision": "d26bb61231c349cf6b7896fa83353113880e1ba3",
+  "precision": "bfloat16",
+  "software": {
+    "torch": "2.14.1+cu130",
+    "particlegan": "0.18.0",
+    "particle-sliders-core": "0.18.0",
+    "diffusers": "0.42.1",
+    "transformers": "5.17.0",
+    "accelerate": "1.16.0",
+    "torchvision": "0.29.1+cu130"
+  },
+  "trials": [
+    {
+      "run": "qi-gpu-02",
+      "panel": "2e32d8aee6b50d98746bf1012d2daa52c45c1a8602a61fa0d3ed6f8a406fc013",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "recovery",
+      "limits": {
+        "cpu_quota": 2.0,
+        "scope_limit_gib": 10.0,
+        "torch_cap_mib": 35840.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 10240.0,
+        "fit_reserved_mib": 31776.0,
+        "replay_reserved_mib": 31922.0,
+        "gpu_sampled_mib": 31974.0,
+        "sample_coverage": "fresh playback only"
+      },
+      "times": {
+        "ready_s": 150.907,
+        "first_s": 172.837,
+        "prep_s": 164.865,
+        "fit_and_export_s": 133.563,
+        "reopen_s": 141.719,
+        "replay_s": 176.353,
+        "control_s": 10.039,
+        "active_s": 11.608,
+        "active_worker_s": 474.781
+      },
+      "raw_sha256": "e653e2eda7199dc18bcaa8e736e8f0d2395e422a9edb32a7d3fe346f5e15b752",
+      "held": [
+        {
+          "seed": 8121,
+          "unloaded_sha256": "da887e6dd5bc0555963f1354d27a25e79fab1282b9e595930578658d7e681aca",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "da887e6dd5bc0555963f1354d27a25e79fab1282b9e595930578658d7e681aca",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 0.9999998807907104,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3687732219696045,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "c4b5daabbdbf05bd9e6f8a58751cc84f3d6be074cd6549a45e3f31b9543af054",
+            "relative_drop_pct": 61.96247863769531,
+            "image_cosine": 0.928770124912262,
+            "mono_clip_change": 0.0096244215965271,
+            "subject_clip": 0.3395492732524872,
+            "subject_delta": -0.02922394871711731,
+            "luma_pearson": 0.8796406700676941,
+            "rmse": 0.18009355664253235
+          }
+        },
+        {
+          "seed": 8122,
+          "unloaded_sha256": "7207b9f59e97e53ad8751c1b5275bb709b6344fa4b5e28855dab84db1868060a",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "7207b9f59e97e53ad8751c1b5275bb709b6344fa4b5e28855dab84db1868060a",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0000001192092896,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3167248070240021,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "ab1a7c84260e265908eb2f63c8d431009f1a22a07d08f49761dfb2f0fccfb6a3",
+            "relative_drop_pct": 57.61180114746094,
+            "image_cosine": 0.8682909607887268,
+            "mono_clip_change": 0.03848433494567871,
+            "subject_clip": 0.3391220271587372,
+            "subject_delta": 0.022397220134735107,
+            "luma_pearson": 0.9019842894557591,
+            "rmse": 0.13095788657665253
+          }
+        },
+        {
+          "seed": 8123,
+          "unloaded_sha256": "15420b65cd825bffe75f4718ef96727d0637b6095dd35c82ea9a8fd6c8c5e006",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "15420b65cd825bffe75f4718ef96727d0637b6095dd35c82ea9a8fd6c8c5e006",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3498936593532562,
+            "subject_delta": 0.0,
+            "luma_pearson": 0.9999999999999999,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "b0b5d71ff3138f082e097e27cd178cee159b205b9714298eb12d215333e1799d",
+            "relative_drop_pct": 51.159095764160156,
+            "image_cosine": 0.9252254366874695,
+            "mono_clip_change": 0.014963686466217041,
+            "subject_clip": 0.36591553688049316,
+            "subject_delta": 0.01602187752723694,
+            "luma_pearson": 0.9672861720726104,
+            "rmse": 0.11740723252296448
+          }
+        }
+      ]
+    },
+    {
+      "run": "qi-gpu-03",
+      "panel": "2e32d8aee6b50d98746bf1012d2daa52c45c1a8602a61fa0d3ed6f8a406fc013",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "resident",
+      "limits": {
+        "cpu_quota": 1.0,
+        "scope_limit_gib": 4.0,
+        "torch_cap_mib": 33792.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 4096.0,
+        "fit_reserved_mib": 31774.0,
+        "replay_reserved_mib": 31920.0,
+        "gpu_sampled_mib": 32250.0,
+        "sample_coverage": "whole worker"
+      },
+      "times": {
+        "ready_s": 137.113,
+        "first_s": 158.375,
+        "prep_s": 149.906,
+        "fit_and_export_s": 143.644,
+        "reopen_s": 4.936,
+        "replay_s": 31.927,
+        "control_s": 7.884,
+        "active_s": 12.059,
+        "active_worker_s": 325.477
+      },
+      "raw_sha256": "ec2ab1bd0d04a50f14bbeffe752315224ac973d3090695d470c348587478f387",
+      "held": [
+        {
+          "seed": 8121,
+          "unloaded_sha256": "da887e6dd5bc0555963f1354d27a25e79fab1282b9e595930578658d7e681aca",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "da887e6dd5bc0555963f1354d27a25e79fab1282b9e595930578658d7e681aca",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 0.9999998807907104,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3687732219696045,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "e8fbb35eae7552344187adfb03506c6aebf70905438c81f4165eaffbde2d664d",
+            "relative_drop_pct": 59.712677001953125,
+            "image_cosine": 0.9426982402801514,
+            "mono_clip_change": 0.008086085319519043,
+            "subject_clip": 0.34320351481437683,
+            "subject_delta": -0.02556970715522766,
+            "luma_pearson": 0.8893924303703684,
+            "rmse": 0.17455637454986572
+          }
+        },
+        {
+          "seed": 8122,
+          "unloaded_sha256": "7207b9f59e97e53ad8751c1b5275bb709b6344fa4b5e28855dab84db1868060a",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "7207b9f59e97e53ad8751c1b5275bb709b6344fa4b5e28855dab84db1868060a",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0000001192092896,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3167248070240021,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "aae286cc5b435a0f83396f772f420759660dcbd50cb5f04aaca2af0199c2570c",
+            "relative_drop_pct": 53.51847457885742,
+            "image_cosine": 0.87868332862854,
+            "mono_clip_change": 0.030864953994750977,
+            "subject_clip": 0.3347974121570587,
+            "subject_delta": 0.01807260513305664,
+            "luma_pearson": 0.9139417889760377,
+            "rmse": 0.12363026291131973
+          }
+        },
+        {
+          "seed": 8123,
+          "unloaded_sha256": "15420b65cd825bffe75f4718ef96727d0637b6095dd35c82ea9a8fd6c8c5e006",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "15420b65cd825bffe75f4718ef96727d0637b6095dd35c82ea9a8fd6c8c5e006",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3498936593532562,
+            "subject_delta": 0.0,
+            "luma_pearson": 0.9999999999999999,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "86febe1a3034d7f4da76cce56c8cc6a3341858be616fbd62365d399414f1cdee",
+            "relative_drop_pct": 47.64405059814453,
+            "image_cosine": 0.9354720711708069,
+            "mono_clip_change": 0.012886255979537964,
+            "subject_clip": 0.3678603768348694,
+            "subject_delta": 0.01796671748161316,
+            "luma_pearson": 0.9735492604513565,
+            "rmse": 0.11116010695695877
+          }
+        }
+      ],
+      "external_replay": {
+        "raw_sha256": "ec2ab1bd0d04a50f14bbeffe752315224ac973d3090695d470c348587478f387",
+        "elapsed_s": 131.845,
+        "pairs": [
+          {
+            "control": "da887e6dd5bc0555963f1354d27a25e79fab1282b9e595930578658d7e681aca",
+            "active": "e8fbb35eae7552344187adfb03506c6aebf70905438c81f4165eaffbde2d664d"
+          },
+          {
+            "control": "7207b9f59e97e53ad8751c1b5275bb709b6344fa4b5e28855dab84db1868060a",
+            "active": "aae286cc5b435a0f83396f772f420759660dcbd50cb5f04aaca2af0199c2570c"
+          },
+          {
+            "control": "15420b65cd825bffe75f4718ef96727d0637b6095dd35c82ea9a8fd6c8c5e006",
+            "active": "86febe1a3034d7f4da76cce56c8cc6a3341858be616fbd62365d399414f1cdee"
+          }
+        ]
+      }
+    }
+  ],
+  "panels": {
+    "2e32d8aee6b50d98746bf1012d2daa52c45c1a8602a61fa0d3ed6f8a406fc013": {
+      "held": [
+        [
+          "a photograph of a scarlet macaw in a tree",
+          8121
+        ],
+        [
+          "a photograph of a yellow vintage car on a cobblestone street",
+          8122
+        ],
+        [
+          "a photograph of a blue ceramic bowl full of strawberries",
+          8123
+        ]
+      ],
+      "training": [
+        {
+          "neutral": "a photograph of a ceramic teapot and a vase by a window",
+          "positive": "a monochrome black and white photograph of a ceramic teapot and a vase by a window, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a red sailboat near a seaside town",
+          "positive": "a monochrome black and white photograph of a red sailboat near a seaside town, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a bowl of fruit on a wooden table",
+          "positive": "a monochrome black and white photograph of a bowl of fruit on a wooden table, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a yellow taxi in a city street",
+          "positive": "a monochrome black and white photograph of a yellow taxi in a city street, grayscale, no color"
+        }
+      ],
+      "training_seed": 11,
+      "size": 256,
+      "trajectory_steps": 6,
+      "records_per_pair": 3,
+      "sampling_steps": 20,
+      "clip_sha256": "99d28a652e6ec46629ab7047a0ac82c69b1fe11e0ce672c43af65d3a9a3fc05d",
+      "guidance_scale": "provider default"
+    }
+  }
+}

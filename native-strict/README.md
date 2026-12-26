@@ -22,8 +22,8 @@ owned CUDA DiT and VAE. Keeping the VAE on CUDA preserves the native pipeline's
 execution-device selection, sampler and decoder. Source FP32 VAE weights are
 explicitly cast to the canonical CUDA BF16 precision.
 
-Current source pins are base `2238aee5f59d727d2a60cfc07c4f3aeab22cc4a0`, core
-`ec1161f5d74481be3540cb0dfa63d0e8f8b54e90`, official ParticleGAN 0.11.1, and
+Current source pins are base `6b35a69722e7065f295425c0ed26eee53b32e956`, core
+`9e3a89867cf98109c0cc8e8ef7800449697bfdd9`, official ParticleGAN 0.18.1, and
 Diffusers `1d5d056ecff3a8c1d887a7dd1aa66ca4a0323458`. The source and runtime
 closures refuse changed implementation bytes before native allocation.
 

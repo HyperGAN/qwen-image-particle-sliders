@@ -57,7 +57,8 @@ def _identity(path, model):
             for i in range(len(targets) // 4)
             for part in cycle28.PROJECTIONS
         ]
-        if meta["formulation"] != winner.geometry() or names != targets:
+        release = meta["shared_api"]["particlegan_version"]
+        if meta["formulation"] != winner.geometry(pg_version=release) or names != targets:
             raise ValueError("Invalid Qwen cycle28 formulation or placement")
         with torch.device("meta"):
             projection = winner.Cycle28Branch(width, width)

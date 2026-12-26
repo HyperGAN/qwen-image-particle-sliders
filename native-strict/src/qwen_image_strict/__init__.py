@@ -1,6 +1,6 @@
 """Opt-in QwenImage21 staged native source; release/historical cohorts remain separate."""
-BASE="2238aee5f59d727d2a60cfc07c4f3aeab22cc4a0"
-CORE="ec1161f5d74481be3540cb0dfa63d0e8f8b54e90"
+BASE="6b35a69722e7065f295425c0ed26eee53b32e956"
+CORE="9e3a89867cf98109c0cc8e8ef7800449697bfdd9"
 DIFFUSERS="1d5d056ecff3a8c1d887a7dd1aa66ca4a0323458"
 BACKEND_NAME="qwen-image-native-strict"
 COHORT="qwen-image21-staged-strict-native-engine-v1"

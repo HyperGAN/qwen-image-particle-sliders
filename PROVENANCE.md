@@ -1,14 +1,14 @@
 # Source, model and license provenance
 
-The canonical package uses core 0.15.2 and ParticleGAN 0.11.1. The
+The canonical package uses core 0.18.1 and ParticleGAN 0.18.1. The
 [pre-rollout source and model provenance](https://github.com/HyperGAN/qwen-image-particle-sliders/blob/7ea24d2072324bb707e0f7ceb6e5f30d048dff19/PROVENANCE.md) records the
 original pins for older artifacts. The packaged and repository copies of
 `backend.lock.json` bind the current source and model snapshot.
 
 | Source | Pin | Role / license |
 |---|---|---|
-| HyperGAN/particle-sliders | `ec1161f5d74481be3540cb0dfa63d0e8f8b54e90` | Canonical shared core 0.15.2, MIT |
-| HyperGAN/ParticleGAN | `d5dec2fe005305082acf382f0939a4bdb51c7131` | Released ParticleGAN 0.11.1, MIT |
+| HyperGAN/particle-sliders | `9e3a89867cf98109c0cc8e8ef7800449697bfdd9` | Canonical shared core 0.18.1, MIT |
+| HyperGAN/ParticleGAN | `03ab6ad137bbc519f9ebe3217d55690718a15888` | Released ParticleGAN 0.18.1, MIT |
 | huggingface/diffusers | `1d5d056ecff3a8c1d887a7dd1aa66ca4a0323458` | Native pipeline/transformer/scheduler; Apache-2.0 |
 | QwenLM/Qwen-Image-2.1 | `1993c3a4821f977df0b6dd2661ff5b40239aa55a` | Official requirements and license reference |
 | Qwen/Qwen-Image-2.1 | `d26bb61231c349cf6b7896fa83353113880e1ba3` | Official model snapshot; Qwen research license |
